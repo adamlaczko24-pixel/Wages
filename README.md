@@ -9,7 +9,7 @@ Belgicko, Česko, Dánsko, Estónsko, Fínsko, Francúzsko, Grécko, Holandsko, 
 Luxembursko, Maďarsko, Nemecko, Poľsko, Portugalsko, Rakúsko, Slovensko, Slovinsko, Španielsko,
 Švédsko, Taliansko.
 
-**Spustenie:** stačí otvoriť `index.html` v prehliadači (nepotrebuje server ani inštaláciu).
+**Spustenie:** stiahnite a dvojklikom otvorte `kalkulacka.html` – jeden samostatný súbor so všetkým vnútri. `index.html` funguje len spolu s priečinkami `css/` a `js/`. Po zmene zdrojov spustite `node build.js`.
 
 ### Čo kalkulačka robí
 - Vstup: hrubá mzda ako **násobok priemernej mzdy** krajiny alebo **nominálna suma v EUR**

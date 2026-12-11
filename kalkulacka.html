@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mzdová kalkulačka – porovnanie krajín EÚ (OECD Taxing Wages 2026)</title>
+  <meta name="claude:search" content="Mzdová kalkulačka, ktorá porovnáva zdanenie práce v krajinách EÚ podľa OECD Taxing Wages 2026. Zadáte hrubú mzdu ako násobok priemernej mzdy alebo sumu v eurách a uvidíte odvody, daň, čistú mzdu, cenu práce, daňový klin a efektívnu hraničnú sadzbu vedľa seba v tabuľke a grafoch. Ide o kalkulačku čistej mzdy a daňového klinu.">
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --border: #e2e2de;
+  --grid: #ececea;
+  --accent: #257de0;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #111111;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --border: #2e2e2e;
+    --grid: #262626;
+    --accent: #338ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-primary);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.top { max-width: 1200px; margin: 0 auto; padding: 24px 16px 8px; }
+.top h1 { margin: 0 0 4px; font-size: 26px; }
+.sub { margin: 0; color: var(--text-secondary); }
+main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 40px; }
+.panel { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+.hint { color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px; }
+.hidden { display: none !important; }
+.row { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start; }
+fieldset { border: none; margin: 0; padding: 0; }
+legend { font-weight: 600; margin-bottom: 6px; }
+.radio { display: block; margin: 4px 0; cursor: pointer; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
+.field label, .countries-head span { font-weight: 600; font-size: 13px; }
+input[type=number], select {
+  font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface-1); color: var(--text-primary);
+}
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.countries { margin-top: 14px; }
+.countries-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+button {
+  font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+}
+button:hover { border-color: var(--accent); }
+.country-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 10px; }
+.country-list label { cursor: pointer; white-space: nowrap; }
+.section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.inline { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
+.table-wrap { overflow-x: auto; }
+table.compare { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+.compare th, .compare td { padding: 5px 10px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.compare th:first-child, .compare td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface-1); }
+.compare thead th { font-weight: 600; border-bottom: 2px solid var(--border); }
+.compare thead a { color: var(--text-primary); text-decoration: none; border-bottom: 1px dotted var(--text-secondary); }
+.compare tr.group td { font-weight: 700; padding-top: 12px; border-bottom: none; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.compare tr.sub td:first-child { padding-left: 22px; color: var(--text-secondary); }
+.compare tr.sub td { color: var(--text-secondary); font-size: 13px; }
+.compare tr.key td { font-weight: 700; }
+.compare tr.rate td { font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 6px 0; color: var(--text-primary); }
+.legend span.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chart { width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.chart text.lbl { fill: var(--text-primary); }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.chart .now { stroke: var(--text-secondary); stroke-dasharray: 3 3; }
+.chart .cross { stroke: var(--text-secondary); stroke-width: 1; }
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.12); max-width: 300px; font-variant-numeric: tabular-nums;
+}
+.tooltip .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+.tooltip .tt-head { font-weight: 700; margin-bottom: 4px; }
+details.country { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; padding: 0 12px; }
+details.country > summary { cursor: pointer; padding: 10px 0; font-weight: 600; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+details.country > summary .meta { font-weight: 400; color: var(--text-secondary); font-size: 13px; }
+.breakdown { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.breakdown td { padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+.breakdown td.n { text-align: right; white-space: nowrap; }
+.breakdown tr.h td { font-weight: 700; padding-top: 10px; border-bottom: 1px solid var(--border); }
+.breakdown tr.s td:first-child { padding-left: 20px; color: var(--text-secondary); }
+.breakdown tr.t td { font-weight: 700; }
+.note { color: var(--text-secondary); font-size: 13px; margin: 0 0 10px; }
+.method ul { margin: 0; padding-left: 18px; }
+.method li { margin: 4px 0; }
+@media (max-width: 600px) { .field { min-width: 100%; } }
+</style>
+</head>
+<body>
+  <header class="top">
+    <h1>Mzdová kalkulačka</h1>
+    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ podľa OECD <em>Taxing Wages 2026</em> (daňový rok 2025, slobodný zamestnanec bez detí).</p>
+  </header>
+
+  <main class="viz-root">
+    <section class="panel controls" aria-label="Vstupy">
+      <div class="row">
+        <fieldset>
+          <legend>Zadanie mzdy</legend>
+          <label class="radio"><input type="radio" name="mode" value="aw" checked> Násobok priemernej mzdy krajiny</label>
+          <label class="radio"><input type="radio" name="mode" value="nominal"> Nominálna suma v EUR</label>
+        </fieldset>
+        <div class="field" id="awField">
+          <label for="awMult">Násobok priemernej mzdy (1 = 100 %)</label>
+          <input id="awMult" type="number" min="0" step="0.05" value="1">
+          <input id="awSlider" type="range" min="0.1" max="5" step="0.01" value="1" aria-label="Násobok priemernej mzdy">
+        </div>
+        <div class="field hidden" id="nomField">
+          <label for="nominal">Hrubá mzda v EUR</label>
+          <input id="nominal" type="number" min="0" step="10" value="2000">
+          <label for="conv">Prepočet do národnej meny</label>
+          <select id="conv">
+            <option value="fx">Výmenný kurz (rovnaká suma v €)</option>
+            <option value="ppp">Parita kúpnej sily (rovnaká kúpna sila ako na Slovensku)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="period">Obdobie</label>
+          <select id="period">
+            <option value="month">Mesačne (ročná suma / 12)</option>
+            <option value="year">Ročne</option>
+          </select>
+          <label for="display">Zobraziť sumy v</label>
+          <select id="display">
+            <option value="eur">EUR (výmenný kurz)</option>
+            <option value="local">Národnej mene</option>
+            <option value="ppp">USD v parite kúpnej sily</option>
+          </select>
+        </div>
+      </div>
+      <div class="countries">
+        <div class="countries-head">
+          <span>Krajiny</span>
+          <button type="button" data-preset="v4">V4 + Rakúsko</button>
+          <button type="button" data-preset="all">Všetky</button>
+          <button type="button" data-preset="none">Žiadna</button>
+        </div>
+        <div id="countryList" class="country-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Porovnanie">
+      <div class="section-head">
+        <h2>Porovnanie</h2>
+        <label class="inline">Zoradiť podľa
+          <select id="sortBy">
+            <option value="">poradia výberu</option>
+            <option value="taxWedge">daňového klinu</option>
+            <option value="marginalTaxWedge">ERM</option>
+            <option value="effectiveRate">efektívneho zdanenia</option>
+            <option value="net">čistej mzdy</option>
+            <option value="labourCost">ceny práce</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap"><table id="compare" class="compare"></table></div>
+      <p class="hint">Kliknite na názov krajiny v hlavičke tabuľky pre podrobný rozpis všetkých zložiek nižšie.</p>
+    </section>
+
+    <section class="panel" aria-label="Štruktúra ceny práce">
+      <h2>Kam idú peniaze z ceny práce</h2>
+      <p class="hint">Podiel z celkovej ceny práce (hrubá mzda + odvody zamestnávateľa). Súčet daní a odvodov = daňový klin (číslo vpravo).</p>
+      <div id="legendStack" class="legend"></div>
+      <div id="stackChart" class="chart"></div>
+    </section>
+
+    <section class="panel" aria-label="Priebeh podľa výšky mzdy">
+      <div class="section-head">
+        <h2>Ako sa mení zdanenie s výškou mzdy</h2>
+        <label class="inline">Ukazovateľ
+          <select id="curveMetric">
+            <option value="taxWedge">Daňový klin (priemerný)</option>
+            <option value="marginalTaxWedge">ERM – efektívna hraničná sadzba</option>
+            <option value="effectiveRate">Efektívne zdanenie zamestnanca</option>
+            <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Graf zobrazí prvých 8 vybraných krajín.</p>
+      <div id="legendCurve" class="legend"></div>
+      <div id="curveChart" class="chart"></div>
+    </section>
+
+    <section class="panel" aria-label="Podrobný rozpis">
+      <h2>Podrobný rozpis podľa krajín</h2>
+      <div id="details"></div>
+    </section>
+
+    <section class="panel method" aria-label="Metodika">
+      <h2>Metodika a definície</h2>
+      <ul>
+        <li><strong>Zdroj:</strong> OECD (2026), <em>Taxing Wages 2026</em>, časť II – parametre a daňové rovnice jednotlivých krajín pre rok 2025. Každý model krajiny je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>).</li>
+        <li><strong>Domácnosť:</strong> slobodný zamestnanec bez detí, celý rok zamestnaný na plný úväzok, bez neštandardných odpočtov.</li>
+        <li><strong>Efektívne zdanenie</strong> = (daň z príjmu + odvody zamestnanca − dávky) / hrubá mzda.</li>
+        <li><strong>Daňový klin</strong> = (daň z príjmu + odvody zamestnanca + odvody zamestnávateľa a mzdové dane − dávky) / celková cena práce.</li>
+        <li><strong>ERM (efektívna hraničná sadzba)</strong> = koľko z každého ďalšieho eura ceny práce zoberú dane a odvody: 1 − Δčistá mzda / Δcena práce, pri zvýšení hrubej mzdy o 1 jednotku meny (v OECD „marginal tax wedge“). Hraničná sadzba zamestnanca je to isté vo vzťahu k hrubej mzde.</li>
+        <li><strong>Daň z príjmu</strong> zahŕňa aj miestne a regionálne dane a dane z miezd, ktoré OECD klasifikuje ako daň z príjmu (napr. CSG/CRDS vo Francúzsku, USC v Írsku). Povinné platby do súkromných fondov (napr. II. pilier) OECD nepovažuje za odvody, a preto nie sú v kline.</li>
+        <li><strong>Prepočet mien:</strong> kurzy a parity kúpnej sily podľa OECD za rok 2025 (EUR 0,88 = USD 1).</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+
+  <script>
+/*
+ * Výpočtové jadro mzdovej kalkulačky.
+ * Zdroj parametrov: OECD (2026), Taxing Wages 2026 (daňový rok 2025).
+ * Modely krajín sú v js/countries.js, toto je spoločná logika.
+ */
+(function (root) {
+  'use strict';
+
+  // Progresívna sadzba: sch = [[dolná hranica pásma, sadzba], ...] zoradené vzostupne, prvé pásmo od 0.
+  function tax(income, sch) {
+    var t = 0;
+    for (var i = 0; i < sch.length; i++) {
+      var lo = sch[i][0];
+      var hi = i + 1 < sch.length ? sch[i + 1][0] : Infinity;
+      if (income <= lo) break;
+      t += (Math.min(income, hi) - lo) * sch[i][1];
+    }
+    return t;
+  }
+  // Hraničná sadzba pre daný príjem (sadzba pásma).
+  function rateAt(income, sch) {
+    var r = sch[0][1];
+    for (var i = 0; i < sch.length; i++) if (income > sch[i][0]) r = sch[i][1];
+    return r;
+  }
+  function pos(x) { return x > 0 ? x : 0; }
+  function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+  // Taper(value, income, threshold, rate) podľa technickej poznámky OECD.
+  function taper(value, income, threshold, rate) {
+    if (income < threshold) return value;
+    return pos(value - rate * (income - threshold));
+  }
+  function sum(items) {
+    var s = 0;
+    (items || []).forEach(function (it) { s += it[1]; });
+    return s;
+  }
+
+  var COUNTRIES = {};
+  function register(model) { COUNTRIES[model.code] = model; }
+
+  // Hrubý výpočet bez hraničných sadzieb.
+  function raw(model, earn) {
+    var r = model.calc(Math.max(0, earn));
+    var local = sum(r.local);
+    var incomeTax = r.cgTax + local;
+    var ee = sum(r.ee), er = sum(r.er), cash = sum(r.cash);
+    var net = earn - incomeTax - ee + cash;
+    var labourCost = earn + er;
+    return {
+      detail: r,
+      gross: earn,
+      cgTax: r.cgTax,
+      localTax: local,
+      incomeTax: incomeTax,
+      eeSSC: ee,
+      erSSC: er,
+      cash: cash,
+      net: net,
+      labourCost: labourCost
+    };
+  }
+
+  /*
+   * Kompletný výpočet:
+   *  - priemerné sadzby (podľa OECD): daň z príjmu / hrubá mzda, odvody zamestnanca / hrubá mzda,
+   *    efektívne zdanenie zamestnanca = (daň + odvody zamestnanca − dávky) / hrubá mzda,
+   *    daňový klin = (daň + odvody zamestnanca + odvody zamestnávateľa − dávky) / celková cena práce.
+   *  - hraničné sadzby: zvýšenie hrubej mzdy o 1 jednotku meny (rovnako ako tabuľky OECD).
+   *    ERM (efektívna hraničná sadzba) = 1 − Δčistá mzda / Δcena práce  (hraničný daňový klin)
+   *    hraničná sadzba zamestnanca = 1 − Δčistá mzda / Δhrubá mzda
+   */
+  function compute(model, earn, opts) {
+    opts = opts || {};
+    var d = opts.delta || 1;
+    var a = raw(model, earn);
+    var b = raw(model, earn + d);
+    var res = a;
+    res.avgIncomeTax = earn > 0 ? a.incomeTax / earn : 0;
+    res.avgEeSSC = earn > 0 ? a.eeSSC / earn : 0;
+    res.effectiveRate = earn > 0 ? (a.incomeTax + a.eeSSC - a.cash) / earn : 0;
+    res.taxWedge = a.labourCost > 0 ? (a.labourCost - a.net) / a.labourCost : 0;
+    var dNet = b.net - a.net, dLc = b.labourCost - a.labourCost;
+    res.marginalTaxWedge = dLc !== 0 ? 1 - dNet / dLc : 0;
+    res.marginalNetRate = 1 - dNet / d;
+    res.aw = model.aw;
+    res.pctAW = earn / model.aw;
+    return res;
+  }
+
+  var api = {
+    tax: tax, rateAt: rateAt, pos: pos, clamp: clamp, taper: taper, sum: sum,
+    COUNTRIES: COUNTRIES, register: register, compute: compute, raw: raw
+  };
+  root.WageEngine = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+  <script>
+// Rakúsko – OECD Taxing Wages 2026, kapitola Austria (2025)
+// Mzda sa vypláca 14×: 12 bežných platov + vianočný a dovolenkový príspevok (1/7 ročnej mzdy) so zvláštnym zdanením.
+(function (E) {
+  var schedule = [[0, 0], [13308, 0.20], [21617, 0.30], [35836, 0.40], [69166, 0.48], [103072, 0.50], [1000000, 0.55]];
+  var nciSchedule = [[0, 0], [2447, 0.30], [2903.75, 0.06], [25000, 0.27], [50000, 0.3575]];
+  var NCI_MAX = 83333, CEIL = 6450, LOW = 551.1;
+  function unempRate(monthly) { return monthly <= 2074 ? 0 : monthly <= 2262 ? 0.01 : monthly <= 2451 ? 0.02 : 0.0295; }
+  E.register({
+    code: 'AT', name: 'Rakúsko', currency: 'EUR', aw: 63054, perUSD: 0.88, awPPP: 86370,
+    calc: function (earn) {
+      var cearn = earn * 6 / 7, ncearn = earn - cearn;   // bežný príjem a 13./14. plat
+      var monthly = cearn / 12;
+      var ue = unempRate(monthly);
+      var rateC = 0.1412 + ue + 0.01;                   // ZP 3,87 + dôchodkové 10,25 + nezam. + komora/bývanie 1 %
+      var baseC = monthly >= 1460 ? Math.min(12 * CEIL, cearn) : (monthly - 1095) * 12;
+      var sscC = cearn > 12 * LOW ? rateC * E.pos(baseC) : 0;
+      var sscNC = ncearn > 2 * LOW ? (0.0387 + ue + 0.1025) * Math.min(2 * CEIL, ncearn) : 0;
+      var ssc = sscC + sscNC;
+      var workRel = earn > 14 * LOW ? 132 : 0;
+      var ncAdj = ncearn - sscNC;
+      var ncTaxed = Math.min(ncAdj, NCI_MAX);
+      var ctbase = E.pos(cearn - sscC - workRel + E.pos(ncAdj - NCI_MAX));
+      var gtax = E.tax(ctbase, schedule);
+      var traffic = earn > 14 * LOW ? 487 + E.clamp((29743 - ctbase) / (29743 - 19424), 0, 1) * 790 : 0;
+      var ntax = Math.max(gtax - traffic, -Math.min(0.55 * ssc, 1277));
+      var taxNC = E.tax(E.pos(ncTaxed), nciSchedule);
+      var cg = ntax + taxNC;
+      var health = 0.0387 * Math.min(12 * CEIL, cearn) + 0.0387 * Math.min(2 * CEIL, ncearn);
+      var erOn = earn / 14 >= LOW;
+      var erC = erOn ? Math.min(12 * CEIL, cearn) : 0, erNC = erOn ? Math.min(2 * CEIL, ncearn) : 0;
+      return {
+        ded: [['Odvody zamestnanca (z bežného príjmu)', sscC], ['Paušál na výdavky súvisiace s prácou', workRel], ['13. a 14. plat (zvlášť zdanené)', ncearn]],
+        taxBase: ctbase,
+        grossTax: gtax + taxNC,
+        credits: [['Daňový bonus na dopravu (Verkehrsabsetzbetrag)', gtax - ntax]],
+        cgTax: cg,
+        local: [],
+        ee: [['Zdravotné poistenie (3,87 %)', cearn > 12 * LOW ? 0.0387 * Math.min(12 * CEIL, cearn) + (ncearn > 2 * LOW ? 0.0387 * Math.min(2 * CEIL, ncearn) : 0) : 0],
+             ['Dôchodkové poistenie (10,25 %)', (cearn > 12 * LOW ? 0.1025 * Math.min(12 * CEIL, cearn) : 0) + (ncearn > 2 * LOW ? 0.1025 * Math.min(2 * CEIL, ncearn) : 0)],
+             ['Poistenie v nezamestnanosti', (cearn > 12 * LOW ? ue * Math.min(12 * CEIL, cearn) : 0) + (ncearn > 2 * LOW ? ue * Math.min(2 * CEIL, ncearn) : 0)],
+             ['Robotnícka komora a príspevok na bývanie (1 %)', cearn > 12 * LOW ? 0.01 * Math.min(12 * CEIL, cearn) : 0]],
+        er: [['Sociálne a zdravotné poistenie (20,48 %)', 0.2048 * (erC + erNC) + (erOn ? 0 : earn * 0.011)],
+             ['Príspevok na bývanie (0,5 %)', 0.005 * erC],
+             ['Mzdové dane (FLAF 3,7 % + obecná daň 3 %)', 0.067 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Belgicko – OECD Taxing Wages 2026, kapitola Belgium (2025); región Brusel
+(function (E) {
+  var sch = [[0, 0.25], [16320, 0.40], [28800, 0.45], [49840, 0.50]];
+  var exSch = [[0, 0.25], [11460, 0.30], [16320, 0.40], [27190, 0.45], [49840, 0.50]];
+  var special = [[0, 0], [18592.02, 0.05], [21070.96, 0.013], [37344, 0.04009], [40997.26, 0.012996], [60161.85, 0]];
+  function bonusA(S) { return S < 33333.96 ? 1447.08 : E.pos(1447.08 - 0.2443 * (S - 33333.96)); }
+  function bonusB(S) { return S < 26103 ? 1951.44 : E.pos(1951.44 - 0.2699 * (S - 26103)); }
+  E.register({
+    code: 'BE', name: 'Belgicko', currency: 'EUR', aw: 62348, perUSD: 0.88, awPPP: 87530,
+    note: 'Regionálna a obecná prirážka podľa Bruselu (32,591 % a 6 %).',
+    calc: function (earn) {
+      var A = bonusA(earn), B = bonusB(earn);
+      var sscBase = E.pos(0.1307 * earn - A - B);
+      var workRel = Math.min(5930, 0.30 * E.pos(earn - sscBase));
+      var taxInc = E.pos(earn - sscBase - workRel);
+      var specialSSC = E.tax(taxInc, special);
+      var gross = E.tax(taxInc, sch);
+      var exempt = E.tax(10910, exSch);
+      var init = E.pos(gross - exempt) * (1 - 0.24957);
+      var lic = taxInc > 0 ? Math.min(0.3314 * A + 0.5254 * B, 1540) : 0;
+      var regional = init * 0.32591;
+      var local = 0.06 * (init + regional);
+      var erRed = 0.14 * E.pos(44715.29 - earn) + 0.2275 * E.pos(34063.32 - earn);
+      return {
+        ded: [['Odvody zamestnanca', sscBase], ['Paušálne výdavky (30 %, max. 5 930)', workRel]],
+        taxBase: taxInc,
+        grossTax: gross,
+        credits: [['Nezdaniteľné minimum 10 910 € (zdanené od spodného pásma)', exempt], ['Presun 24,957 % dane na regióny', (gross - exempt > 0 ? (gross - exempt) * 0.24957 : 0)], ['Vratný bonus pre nízkopríjmových', lic]],
+        cgTax: init - lic,
+        local: [['Regionálna prirážka (Brusel 32,591 %)', regional], ['Obecná prirážka (6 %)', local]],
+        ee: [['Sociálne poistenie (13,07 %)', 0.1307 * earn], ['Pracovný bonus (zníženie odvodov)', -(0.1307 * earn - sscBase)], ['Osobitný príspevok na sociálne zabezpečenie', specialSSC]],
+        er: [['Sociálne poistenie (27,22 %)', 0.2722 * earn], ['Štrukturálne zníženie odvodov', -Math.min(erRed, 0.2722 * earn)]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Česko – OECD Taxing Wages 2026, kapitola Czechia (2025)
+(function (E) {
+  var CEIL = 2234736, BRACKET = 1676052;
+  E.register({
+    code: 'CZ', name: 'Česko', currency: 'CZK', aw: 584744, perUSD: 21.882, awPPP: 45133,
+    calc: function (earn) {
+      var soc = 0.071 * Math.min(earn, CEIL), health = 0.045 * earn;
+      var gross = E.tax(earn, [[0, 0.15], [BRACKET, 0.23]]);
+      var cr = Math.min(30840, gross);
+      return {
+        ded: [],
+        taxBase: earn,
+        grossTax: gross,
+        credits: [['Zľava na poplatníka', cr]],
+        cgTax: gross - cr,
+        local: [],
+        ee: [['Sociálne poistenie (7,1 %)', soc], ['Zdravotné poistenie (4,5 %)', health]],
+        er: [['Sociálne poistenie (24,8 %)', 0.248 * Math.min(earn, CEIL)], ['Zdravotné poistenie (9 %)', 0.09 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Nemecko – OECD Taxing Wages 2026, kapitola Germany (2025); bezdetný (príplatok k poisteniu dlhodobej starostlivosti)
+(function (E) {
+  var C_HC = 66150, C_PU = 96600, G = 6672, O = 24000, F = 0.6683;
+  var R = { sick: 0.0855, pens: 0.093, unemp: 0.013, care: 0.018, careChildless: 0.024 };
+  function itax(x) {
+    x = Math.max(0, x);   // OECD: pre hraničné sadzby nezaokrúhlená verzia (purtax)
+    if (x <= 12096) return 0;
+    if (x <= 17443) { var y = (x - 12096) / 10000; return (932.30 * y + 1400) * y; }
+    if (x <= 68480) { var z = (x - 17443) / 10000; return (176.64 * z + 2397) * z + 1015.13; }
+    if (x <= 277825) return 0.42 * x - 10911.92;
+    return 0.45 * x - 19246.67;
+  }
+  // Odvody: vrátia {ee:{...}, er:{...}} podľa pásma (minijob, prechodné pásmo, štandard)
+  function ssc(earn) {
+    var ee = { sick: 0, pens: 0, unemp: 0, care: 0 }, er = { sick: 0, pens: 0, unemp: 0, care: 0, mini: 0 };
+    if (earn <= 0) return { ee: ee, er: er };
+    if (earn <= G) {           // minijob: zamestnávateľ paušálne 15 % dôchodkové + 13 % zdravotné, zamestnanec 3,6 % dôchodkové
+      ee.pens = 0.036 * earn; er.mini = 0.28 * earn; return { ee: ee, er: er };
+    }
+    var beTot = earn, beEe = earn;
+    if (earn < O) {            // prechodné pásmo (Übergangsbereich)
+      beTot = F * G + ((O / (O - G)) - (G / (O - G)) * F) * (earn - G);
+      beEe = (O / (O - G)) * (earn - G);
+    }
+    var hc = function (b) { return Math.min(b, C_HC); }, pu = function (b) { return Math.min(b, C_PU); };
+    ee.sick = R.sick * hc(beEe); ee.pens = R.pens * pu(beEe); ee.unemp = R.unemp * pu(beEe); ee.care = R.careChildless * hc(beEe);
+    // celkový príspevok z beTot mínus podiel zamestnanca
+    er.sick = 2 * R.sick * hc(beTot) - ee.sick;
+    er.pens = 2 * R.pens * pu(beTot) - ee.pens;
+    er.unemp = 2 * R.unemp * pu(beTot) - ee.unemp;
+    er.care = (R.care + R.careChildless) * hc(beTot) - ee.care;
+    if (earn >= O) { er.sick = R.sick * hc(earn); er.pens = R.pens * pu(earn); er.unemp = R.unemp * pu(earn); er.care = R.care * hc(earn); }
+    return { ee: ee, er: er };
+  }
+  E.register({
+    code: 'DE', name: 'Nemecko', currency: 'EUR', aw: 66700, perUSD: 0.88, awPPP: 93985,
+    note: 'Bez cirkevnej dane. Do 6 672 € ročne minijob, 6 672 – 24 000 € prechodné pásmo s nižšími odvodmi zamestnanca.',
+    calc: function (earn) {
+      var s = ssc(earn);
+      var eeTot = s.ee.sick + s.ee.pens + s.ee.unemp + s.ee.care;
+      var pensDed = E.pos(Math.min(s.ee.pens + s.er.pens, 29344) - s.er.pens);
+      var other = 0.96 * s.ee.sick + s.ee.care;
+      if (other < 1900) other = Math.min(1900, other + s.ee.unemp);
+      var sscAl = pensDed + other;
+      var workAl = 1230, se = 36;
+      var taxInc = E.pos(earn - sscAl - workAl - se);
+      var t = itax(taxInc);
+      var soli = Math.min(0.055 * t, E.pos(t - 19950) * 0.119);
+      return {
+        ded: [['Odpočet odvodov (dôchodkové, zdravotné, opatrovateľské)', sscAl], ['Paušál na výdavky (Werbungskosten)', workAl], ['Paušál na osobitné výdavky', se]],
+        taxBase: taxInc,
+        grossTax: t + soli,
+        credits: [],
+        cgTax: t + soli,
+        cgTaxParts: [['Daň z príjmu (Einkommensteuer)', t], ['Solidárna prirážka', soli]],
+        local: [],
+        ee: [['Zdravotné poistenie (8,55 %)', s.ee.sick], ['Dôchodkové poistenie (9,3 %)', s.ee.pens], ['Poistenie v nezamestnanosti (1,3 %)', s.ee.unemp], ['Poistenie dlhodobej starostlivosti (2,4 %, bezdetní)', s.ee.care]],
+        er: earn <= G ? [['Minijob – paušálne odvody (28 %)', s.er.mini]] :
+          [['Zdravotné poistenie (8,55 %)', s.er.sick], ['Dôchodkové poistenie (9,3 %)', s.er.pens], ['Poistenie v nezamestnanosti (1,3 %)', s.er.unemp], ['Poistenie dlhodobej starostlivosti (1,8 %)', s.er.care]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Dánsko – OECD Taxing Wages 2026, kapitola Denmark (2025)
+// Priemerná obecná daň 25,068 %. Príspevky na ATP a zamestnanecké dôchodky sú podľa OECD neodvodové povinné platby (NTCP).
+(function (E) {
+  var LOW = 0.1201, LOCAL = 0.25068, TOP_T = 611800, LMC = 0.08, PA = 51600;
+  var TOP = Math.min(0.15, 0.5207 - LOW - LOCAL);   // daňový strop (skatteloft) 52,07 %
+  E.register({
+    code: 'DK', name: 'Dánsko', currency: 'DKK', aw: 537071, perUSD: 6.62, awPPP: 88454,
+    note: 'Bez zamestnaneckých odvodov; 8 % príspevok na trh práce (AM-bidrag) je podľa OECD daň z príjmu.',
+    calc: function (earn) {
+      var on = earn > 0 ? 1 : 0;
+      var earnP = earn / 0.8689 + on * (2376 + 1188);   // mzda vrátane dôchodkových príspevkov
+      var lmc = LMC * earn;
+      var earnCr = Math.min(0.123 * earnP, 55600);
+      var jobDed = Math.min(E.pos(earnP - 224500) * 0.045, 2900);
+      var pensDed = 0.12 * Math.min((earnP - earn) * (1 - LMC), 83800);
+      var taxInc = E.pos(earn - lmc - on * 1188 - earnCr - jobDed) - pensDed;
+      var persInc = E.pos(earn - lmc);
+      var bottom = LOW * persInc, top = TOP * E.pos(persInc - TOP_T);
+      var pa = Math.min(PA * LOW, bottom + top);
+      var local = E.pos(LOCAL * (taxInc - PA));
+      return {
+        ded: [['Príspevok na trh práce (8 %)', lmc], ['ATP (zamestnanec)', on * 1188], ['Odpočet za zamestnanie (12,3 %)', earnCr], ['Odpočet za prácu (job fradrag)', jobDed], ['Odpočet z dôchodkových príspevkov', pensDed]],
+        taxBase: taxInc,
+        grossTax: bottom + top,
+        credits: [['Osobná nezdaniteľná suma (51 600 × 12,01 %)', pa]],
+        cgTax: bottom + top - pa + lmc,
+        local: [['Obecná a cirkevná daň (priemer 25,068 %)', local]],
+        ee: [],
+        er: [['Povinné platby zamestnávateľa (AUB)', on * 3590]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Estónsko – OECD Taxing Wages 2026, kapitola Estonia (2025)
+(function (E) {
+  E.register({
+    code: 'EE', name: 'Estónsko', currency: 'EUR', aw: 25603, perUSD: 0.88, awPPP: 43448,
+    note: 'Príspevok do II. piliera (2 %) je mimo verejného sektora, preto nie je započítaný.',
+    calc: function (earn) {
+      var ssc = 0.016 * earn;
+      var basic = E.pos(7848 - E.pos(earn - 14400) * (7848 / (25200 - 14400)));
+      var ded = Math.min(basic + ssc, earn);
+      var base = E.pos(earn - ded);
+      var tax = 0.22 * base;
+      var soc = earn > 0 ? (earn > 9840 ? 0.33 * earn : 3247.2) : 0;
+      return {
+        ded: [['Nezdaniteľná suma (klesajúca)', Math.min(basic, earn)], ['Odvody zamestnanca', ded - Math.min(basic, earn)]],
+        taxBase: base,
+        grossTax: tax,
+        credits: [],
+        cgTax: tax,
+        local: [],
+        ee: [['Poistenie v nezamestnanosti (1,6 %)', ssc]],
+        er: [['Sociálna daň (33 %, min. základ)', soc], ['Poistenie v nezamestnanosti (0,8 %)', 0.008 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Španielsko – OECD Taxing Wages 2026, kapitola Spain (2025); regionálna časť dane = priemer regiónov podľa OECD
+(function (E) {
+  var sg = [[0, 0, 0.095], [12450, 1182.75, 0.12], [20200, 2112.75, 0.15], [35200, 4362.75, 0.185], [60000, 8950.75, 0.225], [300000, 62950.75, 0.245]];
+  var sa = [[0, 0, 0.0915], [12000, 1098.24, 0.0969], [12450, 1141.86, 0.0969], [13000, 1195.16, 0.1124], [13362, 1235.86, 0.118], [17707, 1748.71, 0.118],
+    [19005, 1901.85, 0.1235], [21000, 2148.18, 0.1235], [21100, 2160.53, 0.132], [22000, 2279.32, 0.1471], [32000, 3750.29, 0.1516], [33007, 3902.98, 0.1599],
+    [35200, 4253.65, 0.1699], [35426, 4291.98, 0.1817], [42000, 5486.86, 0.1862], [52000, 7349.34, 0.1907], [53407, 7617.76, 0.1977], [57320, 8391.32, 0.2057],
+    [60000, 8942.46, 0.2171], [62000, 9376.59, 0.2216], [72000, 11592.26, 0.2243], [90000, 15629.04, 0.2298], [100000, 17927.16, 0.2316], [120000, 22559.39, 0.2344],
+    [150000, 29590.93, 0.2362], [175000, 35495.54, 0.239], [200000, 41469.48, 0.2408]];
+  function look(x, t) { var r = t[0]; for (var i = 0; i < t.length; i++) if (x >= t[i][0]) r = t[i]; return Math.max(0, r[1] + (x - r[0]) * r[2]); }
+  var MIN = 16574.4, TOP = 58914, EE = 0.047 + 0.0155 + 0.0023, ER = 0.236 + 0.055 + 0.0147;
+  E.register({
+    code: 'ES', name: 'Španielsko', currency: 'EUR', aw: 32678, perUSD: 0.88, awPPP: 57517,
+    calc: function (earn) {
+      var base = earn <= 0 ? 0 : Math.min(Math.max(earn, MIN), TOP);
+      var ssc = EE * base;
+      var n = earn - ssc, work;
+      if (n <= 14852) work = 7302;
+      else if (n <= 17673.52) work = 7302 - 1.75 * (n - 14852);
+      else if (n <= 19748) work = 2364.34 - 1.14 * (n - 17673.52);
+      else work = 0;
+      work += 2000;
+      var x = E.pos(earn - work - ssc);
+      var st = look(x, sg), stCr = Math.min(st, look(5550, sg));
+      var rg = look(x, sa), rgCr = Math.min(rg, look(5550, sa));
+      return {
+        ded: [['Odvody zamestnanca', ssc], ['Odpočet z príjmu zo zamestnania', Math.min(work, E.pos(earn - ssc))]],
+        taxBase: x,
+        grossTax: st,
+        credits: [['Osobné minimum 5 550 € (štátna časť)', stCr]],
+        cgTax: st - stCr,
+        local: [['Regionálna časť dane (po zohľadnení osobného minima)', rg - rgCr]],
+        ee: [['Spoločné riziká vrátane dôchodkového (4,7 %)', 0.047 * base], ['Nezamestnanosť (1,55 %)', 0.0155 * base], ['Odborná príprava a ďalšie (0,23 %)', 0.0023 * base]],
+        er: [['Spoločné riziká (23,6 %)', 0.236 * base], ['Nezamestnanosť (5,5 %)', 0.055 * base], ['Ostatné (FOGASA, odborná príprava, úrazy – 1,47 %)', 0.0147 * base]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Fínsko – OECD Taxing Wages 2026, kapitola Finland (2025); priemerná obecná daň 7,54 %
+(function (E) {
+  var sch = [[0, 0.1264], [21200, 0.19], [31500, 0.3025], [52100, 0.34], [88200, 0.4175], [150000, 0.4425]];
+  var LOCAL = 0.0754, HEALTH = 0.0106;
+  E.register({
+    code: 'FI', name: 'Fínsko', currency: 'EUR', aw: 55462, perUSD: 0.88, awPPP: 73499,
+    calc: function (earn) {
+      var workRel = Math.min(750, earn);
+      var sscAl = 0.0858 * earn;
+      var x = earn - workRel - sscAl;
+      var lowInc = E.pos(Math.min(x, 4115) - 0.18 * E.pos(x - 4115));
+      var taxInc = E.pos(earn - workRel - sscAl - lowInc);
+      var gross = E.tax(taxInc, sch);
+      var eitc = E.pos(Math.min(3225, 0.18 * earn) - 0.0222 * E.pos(Math.min(earn - workRel, 42550) - 24250) - 0.0344 * E.pos(earn - workRel - 42550));
+      var excess = E.pos(eitc - gross);
+      var broadcast = Math.min(160, E.pos((earn - workRel - 15150) * 0.025));
+      var local = E.pos(taxInc * LOCAL - LOCAL / (LOCAL + HEALTH) * excess);
+      var health = E.pos(HEALTH * taxInc - HEALTH / (LOCAL + HEALTH) * excess);
+      return {
+        ded: [['Výdavky na dosiahnutie príjmu', workRel], ['Odvody zamestnanca (8,58 %)', sscAl], ['Základný odpočet (nízke príjmy)', lowInc]],
+        taxBase: taxInc,
+        grossTax: gross,
+        credits: [['Daňový kredit za príjem zo zamestnania', Math.min(eitc, gross)]],
+        cgTax: E.pos(gross - eitc) + broadcast,
+        local: [['Obecná daň (priemer 7,54 %)', local]],
+        ee: [['Dôchodkové, nezamestnanosť, nemocenské (8,58 %)', sscAl], ['Príspevok na zdravotnú starostlivosť (1,06 % zo zákl.)', health]],
+        er: [['Sociálne poistenie zamestnávateľa (20,46 %)', 0.2046 * earn]],
+        cash: [],
+        extraNote: 'Daň z vysielania (YLE) je zahrnutá v dani štátu.'
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Francúzsko – OECD Taxing Wages 2026, kapitola France (2025)
+// CSG a CRDS sú podľa OECD daň z príjmu (nie odvody).
+(function (E) {
+  var sch = [[0, 0], [11600, 0.11], [29579, 0.30], [84577, 0.41], [181917, 0.45]];
+  var CEIL = 47100, SMIC = 21622, PA_FORF = 631;
+  function csgBase(earn) { return (1 - 0.0175) * Math.min(earn, 4 * CEIL) + E.pos(earn - 4 * CEIL); }
+  E.register({
+    code: 'FR', name: 'Francúzsko', currency: 'EUR', aw: 45964, perUSD: 0.88, awPPP: 67273,
+    calc: function (earn) {
+      var pens = 0.004 * earn + (0.069 + 0.0401) * Math.min(earn, CEIL);
+      var agirc = 0.09716 * E.pos(Math.min(earn, 8 * CEIL) - CEIL);
+      var cet = earn < CEIL ? 0 : 0.0014 * Math.min(earn, 8 * CEIL);
+      var ssc = pens + agirc + cet;
+      var csgDed = 0.068 * csgBase(earn), csgNoded = 0.029 * csgBase(earn);
+      var earnDec = earn - ssc - csgDed;
+      var workExp = Math.min(14556, Math.max(0.1 * earnDec, Math.min(509, earnDec)));
+      var taxInc = E.pos(earnDec - workExp);
+      var t = E.tax(taxInc, sch) + 0.03 * Math.min(250000, E.pos(taxInc - 250000)) + 0.04 * E.pos(taxInc - 500000);
+      var adj = E.pos(Math.min(t, 1.4525 * t - 0.4525 * 1982));
+      var incTax = adj >= 61 ? adj : 0;
+      // Prime d'activité (slobodný bez detí)
+      var N = earnDec - csgNoded, pa = 0;
+      if (earn > 0) {
+        var bonus = 0;
+        if (N > 0.29101 * SMIC && N < 0.38901 * SMIC) bonus = 0.29101 * PA_FORF / (0.38901 - 0.29101) * 12 * (N / SMIC - 0.29101);
+        if (N >= 0.38901 * SMIC) bonus = 0.29101 * PA_FORF * 12;
+        pa = 12 * PA_FORF + 0.5985 * N + bonus - Math.max(N + 0.12 * PA_FORF * 12, 12 * PA_FORF);
+        if (pa <= 180) pa = 0;
+      }
+      var fam = earn < 3.3 * SMIC ? 0.0345 : 0.0525;
+      var sick = earn < 2.25 * SMIC ? 0.07 : 0.13;
+      var erGross = (0.003 + 0.0202 + 0.0212 + 0.02646) * earn + (0.0855 + 0.0601) * Math.min(earn, CEIL) +
+        0.1457 * E.pos(Math.min(earn, 8 * CEIL) - CEIL) + 0.0425 * Math.min(earn, 4 * CEIL) + fam * earn +
+        (earn < CEIL ? 0 : 0.0021 * Math.min(earn, 8 * CEIL)) + sick * earn;
+      var red = (earn > 1.6 * SMIC || earn === 0) ? 0 : Math.min(0.3233 * earn, (0.3233 / 0.6) * (1.6 * SMIC / earn - 1) * earn);
+      return {
+        ded: [['Odvody zamestnanca', ssc], ['Odpočítateľná CSG (6,8 %)', csgDed], ['Paušálne výdavky (10 %)', workExp]],
+        taxBase: taxInc,
+        grossTax: t,
+        credits: [['Décote (zníženie dane pre nízke príjmy)', t - incTax]],
+        cgTax: incTax + csgDed + csgNoded,
+        cgTaxParts: [['Daň z príjmu (impôt sur le revenu)', incTax], ['CSG + CRDS (9,7 % z 98,25 % mzdy)', csgDed + csgNoded]],
+        local: [],
+        ee: [['Dôchodkové poistenie (základné + doplnkové)', pens], ['Doplnkové dôchodkové nad stropom (AGIRC-ARRCO)', agirc], ['CET', cet]],
+        er: [['Odvody zamestnávateľa (brutto)', erGross], ['Všeobecné zníženie odvodov (réduction générale)', -red]],
+        cash: pa > 0 ? [["Prime d'activité", pa]] : []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Grécko – OECD Taxing Wages 2026, kapitola Greece (2025)
+(function (E) {
+  var sch = [[0, 0.09], [10000, 0.22], [20000, 0.28], [30000, 0.36], [40000, 0.44]];
+  var CEIL = 106016.68;
+  E.register({
+    code: 'GR', name: 'Grécko', currency: 'EUR', aw: 26563, perUSD: 0.88, awPPP: 50974,
+    calc: function (earn) {
+      var ssc = 0.1337 * Math.min(earn, CEIL);
+      var taxInc = E.pos(earn - ssc);
+      var t = E.tax(taxInc, sch);
+      var cr = Math.min(t, E.pos(777 - 0.02 * E.pos(taxInc - 12000)));
+      return {
+        ded: [['Odvody zamestnanca', ssc]],
+        taxBase: taxInc,
+        grossTax: t,
+        credits: [['Daňová zľava (777 €, klesá o 2 % príjmu nad 12 000)', cr]],
+        cgTax: t - cr,
+        local: [],
+        ee: [['Sociálne a zdravotné poistenie (13,37 %)', ssc]],
+        er: [['Sociálne a zdravotné poistenie (21,79 %)', 0.2179 * Math.min(earn, CEIL)]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Maďarsko – OECD Taxing Wages 2026, kapitola Hungary (2025)
+(function (E) {
+  E.register({
+    code: 'HU', name: 'Maďarsko', currency: 'HUF', aw: 8455487, perUSD: 353.14, awPPP: 45967,
+    note: 'Bez zvýhodnení pre mladých do 25 rokov a matky.',
+    calc: function (earn) {
+      var t = 0.15 * earn;
+      return {
+        ded: [],
+        taxBase: earn,
+        grossTax: t,
+        credits: [],
+        cgTax: t,
+        local: [],
+        ee: [['Sociálne poistenie (18,5 %)', 0.185 * earn]],
+        er: [['Sociálny príspevok (13 %)', 0.13 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Írsko – OECD Taxing Wages 2026, kapitola Ireland (2025)
+// Univerzálny sociálny príspevok (USC) je podľa OECD daň z príjmu.
+(function (E) {
+  var sch = [[0, 0.2], [44000, 0.4]];
+  var usc = [[0, 0.005], [12012, 0.02], [27382, 0.03], [70044, 0.08]];
+  E.register({
+    code: 'IE', name: 'Írsko', currency: 'EUR', aw: 60258, perUSD: 0.88, awPPP: 80970,
+    calc: function (earn) {
+      var t = E.tax(earn, sch);
+      var cr = Math.min(t, 4000);
+      var u = earn > 13000 ? E.tax(earn, usc) : 0;
+      var prsi = earn > 18304 ? E.pos(0.041 * earn - E.pos(624 - (earn - 18304) / 6)) : 0;
+      var er = (earn <= 27404 ? 0.08925 : 0.11175) * earn;
+      return {
+        ded: [],
+        taxBase: earn,
+        grossTax: t + u,
+        credits: [['Osobná zľava + zľava pre zamestnancov (2 × 2 000 €)', cr]],
+        cgTax: t - cr + u,
+        cgTaxParts: [['Daň z príjmu (PAYE)', t - cr], ['Univerzálny sociálny príspevok (USC)', u]],
+        local: [],
+        ee: [['PRSI (4,1 %)', prsi]],
+        er: [['PRSI zamestnávateľa (8,925 % / 11,175 %)', er]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Taliansko – OECD Taxing Wages 2026, kapitola Italy (2025); regionálna a obecná prirážka podľa OECD (priemer)
+(function (E) {
+  var sch = [[0, 0.23], [28000, 0.35], [50000, 0.43]];
+  var regSch = [[0, 0.0173], [15000, 0.0333]];
+  E.register({
+    code: 'IT', name: 'Taliansko', currency: 'EUR', aw: 36594, perUSD: 0.88, awPPP: 60503,
+    calc: function (earn) {
+      var ssc = 0.0949 * Math.min(earn, 55448) + 0.1049 * E.pos(Math.min(earn, 120607) - 55448);
+      var x = E.pos(earn - ssc);
+      var t = E.tax(x, sch);
+      var empMax = x <= 15000 ? 1955 : 1910, emp;
+      if (x <= 15000) emp = empMax;
+      else if (x <= 28000) emp = empMax + 1190 * (28000 - x) / 13000;
+      else if (x <= 50000) emp = empMax * (50000 - x) / 22000;
+      else emp = 0;
+      if (x > 25000 && x < 35000) emp += 65;
+      var add = x > 20000 && x <= 32000 ? 1000 : (x > 32000 && x <= 40000 ? 1000 * (40000 - x) / 8000 : 0);
+      var credits = Math.min(emp + add, t);
+      // nevratné bonusy pre nízke príjmy (vyplácané cez mzdu)
+      var fiscal = x >= 8146 && x <= 15000 ? 1200 : 0;
+      var bonus = x > 20000 ? 0 : x * (x <= 8500 ? 0.071 : x <= 15000 ? 0.053 : 0.048);
+      var cg = E.pos(t - credits) - fiscal - bonus;
+      var reg = E.pos(t - credits) > 0 ? E.tax(x, regSch) : 0;
+      var loc = E.pos(t - credits) > 0 && x >= 12000 ? 0.009 * x : 0;
+      var cr = [['Zľava pre zamestnancov (detrazione lavoro dipendente)', Math.min(emp, t)], ['Dodatočná zľava (20 – 40 tis.)', credits - Math.min(emp, t)]];
+      if (fiscal) cr.push(['Trattamento integrativo (1 200 €)', fiscal]);
+      if (bonus) cr.push(['Bonus pre zamestnancov s príjmom do 20 000 €', bonus]);
+      return {
+        ded: [['Odvody zamestnanca', ssc]],
+        taxBase: x,
+        grossTax: t,
+        credits: cr,
+        cgTax: cg,
+        local: [['Regionálna prirážka (1,73 – 3,33 %)', reg], ['Obecná prirážka (0,9 %)', loc]],
+        ee: [['Sociálne poistenie (9,49 %, nad 55 448 € 10,49 %)', ssc]],
+        er: [['Sociálne poistenie (31,58 %)', 0.3158 * Math.min(earn, 120607)]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Litva – OECD Taxing Wages 2026, kapitola Lithuania (2025)
+(function (E) {
+  var CEIL = 126532.8, MINW = 12456;
+  function basicAl(earn) {
+    if (earn < 8964) return earn;
+    if (earn < MINW) return 8964;
+    if (earn < 28647.48) return E.pos(8964 - 0.49 * (earn - MINW));
+    return E.pos(4800 - 0.18 * (earn - 7704));
+  }
+  E.register({
+    code: 'LT', name: 'Litva', currency: 'EUR', aw: 28474, perUSD: 0.88, awPPP: 56643,
+    calc: function (earn) {
+      var b = earn > 0 ? basicAl(earn) : 0;
+      var x = E.pos(earn - b);
+      var t = E.tax(x, [[0, 0.20], [CEIL, 0.32]]);
+      var soc = 0.1252 * Math.min(earn, CEIL), health = 0.0698 * earn;
+      var low = earn > 0 && earn < MINW;
+      return {
+        ded: [['Nezdaniteľné minimum (klesajúce)', b]],
+        taxBase: x,
+        grossTax: t,
+        credits: [],
+        cgTax: t,
+        local: [],
+        ee: [['Sociálne poistenie (12,52 %)', soc], ['Zdravotné poistenie (6,98 %)', health]],
+        er: [['Sociálne poistenie (1,47 %)', 0.0147 * earn + (low ? (MINW - earn) * 0.2097 : 0)], ['Príspevok do garančného a dlhodobého fondu (0,32 %)', low ? MINW * 0.0032 : earn * 0.0032]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Luxembursko – OECD Taxing Wages 2026, kapitola Luxembourg (2025); daňová trieda 1 (slobodný)
+(function (E) {
+  var th = [13230, 15435, 17640, 19845, 22050, 24255, 26550, 28845, 31140, 33435, 35730, 38025, 40320, 42615, 44910, 47205, 49500, 51795, 54090, 117450, 176160, 234870];
+  var rt = [0, 0.08, 0.09, 0.10, 0.11, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30, 0.32, 0.34, 0.36, 0.38, 0.39, 0.40, 0.41, 0.42];
+  var sch = rt.map(function (r, i) { return [i === 0 ? 0 : th[i - 1], r]; });
+  var CEIL = 160905.4, MINSAL = 32181.08;
+  E.register({
+    code: 'LU', name: 'Luxembursko', currency: 'EUR', aw: 77844, perUSD: 0.88, awPPP: 93203,
+    calc: function (earn) {
+      var sscDed = 0.1105 * Math.min(earn, CEIL);
+      var care = 0.014 * E.pos(earn - 0.25 * MINSAL);
+      var al = Math.min(480 + 540 + sscDed, earn);
+      var x = E.pos(earn - al);
+      var base = E.tax(x, sch);
+      var mult = x > 150000 ? 1.09 : 1.07;
+      var t = base * mult;
+      var wtc = earn > 936 ? E.pos(300 + E.pos(Math.min(earn, 11265) - 936) * 0.029044438 - E.pos(earn - 40000) * 0.015) : 0;
+      var co2 = earn > 936 && earn < 40000 ? 192 : (earn >= 40000 && earn < 80000 ? 192 - (earn - 40000) * 0.0048 : 0);
+      var smw = earn > 21600 ? (earn < 36000 ? 972 : E.pos(43200 - earn) * 0.135) : 0;
+      return {
+        ded: [['Paušál na všeobecné výdavky', Math.min(480, earn)], ['Paušál na profesijné výdavky', Math.min(540, E.pos(earn - 480))], ['Odvody zamestnanca (odpočítateľné)', al - Math.min(1020, earn)]],
+        taxBase: x,
+        grossTax: t,
+        credits: [['Daňový kredit pre zamestnancov (CIS)', wtc], ['CO2 daňový kredit', co2], ['Kredit pre minimálnu mzdu (CISSM)', smw]],
+        cgTax: t - wtc - co2 - smw,
+        cgTaxParts: [['Daň z príjmu', base], ['Príspevok do fondu zamestnanosti (7 % / 9 %)', t - base], ['Daňové kredity', -(wtc + co2 + smw)]],
+        local: [],
+        ee: [['Sociálne a zdravotné poistenie (11,05 %)', sscDed], ['Poistenie odkázanosti (1,4 %)', care]],
+        er: [['Sociálne a zdravotné poistenie (11,19 %)', 0.1119 * Math.min(earn, CEIL)], ['Úrazové poistenie (0,70 %)', 0.007 * Math.min(earn, CEIL)], ['Vzájomná poisťovňa zamestnávateľov (1,76 %)', 0.0176 * Math.min(earn, CEIL)]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Lotyšsko – OECD Taxing Wages 2026, kapitola Latvia (2025)
+(function (E) {
+  var CEIL = 105300;
+  E.register({
+    code: 'LV', name: 'Lotyšsko', currency: 'EUR', aw: 21321, perUSD: 0.88, awPPP: 42975,
+    calc: function (earn) {
+      var soc = 0.10 * Math.min(earn, CEIL), health = 0.005 * earn;
+      var solEe = E.pos(earn - CEIL) * 0.10;
+      var basic = earn > 0 ? 6120 : 0;
+      var al = Math.min(basic + soc + health + solEe, earn);
+      var x = E.pos(earn - al);
+      var t = E.tax(x, [[0, 0.255], [CEIL, 0.33]]);
+      return {
+        ded: [['Nezdaniteľné minimum', Math.min(basic, earn)], ['Odvody zamestnanca', al - Math.min(basic, earn)]],
+        taxBase: x,
+        grossTax: t + solEe,
+        credits: [],
+        cgTax: t + solEe,
+        cgTaxParts: [['Daň z príjmu (25,5 % / 33 %)', t], ['Solidárna daň zamestnanca (nad 105 300 €)', solEe]],
+        local: [],
+        ee: [['Sociálne poistenie (10 %)', soc], ['Zdravotné poistenie (0,5 %)', health]],
+        er: [['Sociálne poistenie (23,59 %)', 0.2359 * Math.min(earn, CEIL)], ['Solidárna daň zamestnávateľa', E.pos(earn - CEIL) * 0.145], ['Poplatok za podnikateľské riziko', earn > 0 ? 4.32 : 0]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Holandsko – OECD Taxing Wages 2026, kapitola Netherlands (2025)
+// Prvé pásmo 35,82 % = daň 8,17 % + národné poistenie 27,65 % (AOW, ANW, Wlz). Dôchodkové príspevky (6,19 %) sú NTCP, len znižujú základ.
+(function (E) {
+  var sch = [[0, 0.0817], [38441, 0.3748], [76817, 0.495]];
+  var NI = 0.179 + 0.001 + 0.0965, NI_T = 38441, CEIL = 75864, MINW = 28756, FRANCH = 17794;
+  function empCredit(v) {
+    if (v <= 0) return 0;
+    if (v <= 12169) return v / 12169 * 980;
+    if (v <= 26288) return 980 + (v - 12169) / (26288 - 12169) * 4240;
+    if (v <= 43071) return 980 + 4240 + (v - 26288) / (43071 - 26288) * 379;
+    if (v <= 129077) return 5599 - (v - 43071) / (129077 - 43071) * 5599;
+    return 0;
+  }
+  E.register({
+    code: 'NL', name: 'Holandsko', currency: 'EUR', aw: 69028, perUSD: 0.88, awPPP: 92905,
+    note: 'Dôchodkový príspevok zamestnanca do sektorového fondu (6,19 %) OECD neráta ako odvod, ale znižuje základ dane.',
+    calc: function (earn) {
+      var pens = E.pos(earn - FRANCH * Math.min(earn / MINW, 1)) * 0.0619;
+      var x = E.pos(earn - pens);
+      var t = E.tax(x, sch);
+      var ni = NI * Math.min(x, NI_T);
+      var gen = x < 28406 ? 3068 : 3068 - Math.min(0.06337 * (76817 - 28406), 0.06337 * (x - 28406));
+      var cr = Math.min(t + ni, gen + empCredit(x));
+      var shareT = 0.0817 / (NI + 0.0817);
+      var erBase = Math.min(earn - pens, CEIL);
+      return {
+        ded: [['Príspevok do dôchodkového fondu (6,19 %)', pens]],
+        taxBase: x,
+        grossTax: t,
+        credits: [['Všeobecná a pracovná zľava (podiel na dani)', cr * shareT]],
+        cgTax: t - cr * shareT,
+        local: [],
+        ee: [['Národné poistenie (27,65 % do 38 441 €)', ni], ['Všeobecná a pracovná zľava (podiel na poistení)', -cr * (1 - shareT)]],
+        er: [['Poistenie v nezamestnanosti (3,99 %)', 0.0399 * erBase], ['Invalidné poistenie (9,22 %)', 0.0922 * erBase]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Poľsko – OECD Taxing Wages 2026, kapitola Poland (2025)
+// Pozn.: OECD započítava ako odvod len časť dôchodkového poistenia (6,11 %); 3,65 % na podúčet ZUS sa síce odpočíta zo základu, ale nie je v daňovom kline.
+(function (E) {
+  var CEIL = 260190;
+  E.register({
+    code: 'PL', name: 'Poľsko', currency: 'PLN', aw: 105738, perUSD: 3.761, awPPP: 53558,
+    calc: function (earn) {
+      var capped = Math.min(earn, CEIL);
+      var sscFull = (0.0976 + 0.015) * capped + 0.0245 * earn;     // odpočítateľné odvody
+      var sscOECD = (0.0611 + 0.015) * capped + 0.0245 * earn;     // odvody v kline OECD
+      var health = 0.09 * E.pos(earn - sscFull);
+      var workExp = Math.min(3000, earn);
+      var x = E.pos(earn - workExp - sscFull);
+      var t = E.tax(x, [[0, 0.12], [120000, 0.32]]);
+      var sol = 0.04 * E.pos(x - 1000000);
+      var cr = Math.min(3600, t);
+      return {
+        ded: [['Paušálne výdavky', workExp], ['Odvody na sociálne poistenie (13,71 %)', sscFull]],
+        taxBase: x,
+        grossTax: t + sol,
+        credits: [['Daňová zľava (3 600 PLN)', cr]],
+        cgTax: t - cr + sol,
+        local: [],
+        ee: [['Dôchodkové poistenie (6,11 % – časť v ZUS)', 0.0611 * capped], ['Invalidné poistenie (1,5 %)', 0.015 * capped], ['Nemocenské poistenie (2,45 %)', 0.0245 * earn], ['Zdravotné poistenie (9 % z mzdy po odvodoch)', health]],
+        er: [['Dôchodkové a invalidné poistenie (12,61 %)', (0.0611 + 0.065) * capped], ['Úrazové poistenie a ďalšie (1,14 %)', 0.0114 * earn], ['Fond práce a FGŚP (2,55 %)', 0.0255 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Portugalsko – OECD Taxing Wages 2026, kapitola Portugal (2025)
+(function (E) {
+  var sch = [[0, 0.125], [8059, 0.16], [12160, 0.215], [17233, 0.244], [22306, 0.314], [28400, 0.349], [41629, 0.431], [44987, 0.446], [83696, 0.48]];
+  E.register({
+    code: 'PT', name: 'Portugalsko', currency: 'EUR', aw: 24254, perUSD: 0.88, awPPP: 45882,
+    note: 'Existenčné minimum zjednodušené: daň nesmie znížiť príjem pod 12 180 €.',
+    calc: function (earn) {
+      var ssc = 0.11 * earn;
+      var ded = Math.min(Math.max(4462.15, ssc), earn);
+      var x = E.pos(earn - ded);
+      var t = E.tax(x, sch) + 0.025 * E.pos(Math.min(x, 250000) - 80000) + 0.05 * E.pos(x - 250000);
+      var capped = earn < 12180 ? 0 : Math.min(t, earn - 12180);
+      return {
+        ded: [['Špecifický odpočet (max. z 4 462,15 € a odvodov)', ded]],
+        taxBase: x,
+        grossTax: t,
+        credits: capped < t ? [['Existenčné minimum', t - capped]] : [],
+        cgTax: capped,
+        local: [],
+        ee: [['Sociálne poistenie (11 %)', ssc]],
+        er: [['Sociálne poistenie (23,75 %)', 0.2375 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Švédsko – OECD Taxing Wages 2026, kapitola Sweden (2025); priemerná obecná daň 32,41 %
+// Dôchodkový príspevok zamestnanca (7 %) sa celý započíta voči dani, preto je štátna daň záporná.
+(function (E) {
+  var PBB = 58800, IBB = 80600, LOCAL = 0.3241;
+  function basicAl(e) {
+    var v;
+    if (e <= 2.72 * PBB) v = Math.max(0.423 * PBB, (0.423 + 0.2 * (2.72 - 0.99)) * PBB - 0.2 * E.pos(2.72 * PBB - e));
+    else v = Math.max(0.293 * PBB, 0.77 * PBB - 0.1 * E.pos(e - 3.11 * PBB));
+    return Math.min(v, e);
+  }
+  function eitcBase(e) {
+    if (e > 8.08 * PBB) return 2.776 * PBB;
+    if (e > 3.24 * PBB) return 1.813 * PBB + 0.199 * (e - 3.24 * PBB);
+    return Math.min(e, 0.91 * PBB + 0.3874 * E.pos(e - 0.91 * PBB));
+  }
+  E.register({
+    code: 'SE', name: 'Švédsko', currency: 'SEK', aw: 557053, perUSD: 9.82, awPPP: 66356,
+    calc: function (earn) {
+      var b = earn > 0 ? basicAl(earn) : 0;
+      var x = E.pos(earn - b);
+      var state = 0.2 * E.pos(x - 625800);
+      var local = x > 0 ? LOCAL * x : 0;
+      var ssc = earn >= 0.423 * PBB ? Math.min(0.07 * earn, 0.07 * 8.07 * IBB) : 0;
+      var eitc = Math.min(E.pos((eitcBase(earn) - b) * LOCAL), E.pos(state + local - ssc));
+      var gen = Math.min(0.0075 * E.pos(x - 40000), 1500);
+      return {
+        ded: [['Základný odpočet (grundavdrag)', b]],
+        taxBase: x,
+        grossTax: state,
+        credits: [['Zápočet dôchodkového príspevku zamestnanca', ssc], ['Daňový kredit za prácu (jobbskatteavdrag)', eitc], ['Všeobecný daňový kredit', gen]],
+        cgTax: state - ssc - eitc - gen,
+        local: [['Obecná a krajská daň (32,41 %)', local]],
+        ee: [['Dôchodkový príspevok (7 %)', ssc]],
+        er: [['Sociálne odvody zamestnávateľa (19,8 %)', (0.3142 - 0.1162) * earn], ['Mzdová daň (11,62 %)', 0.1162 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Slovinsko – OECD Taxing Wages 2026, kapitola Slovenia (2025)
+(function (E) {
+  var sch = [[0, 0.16], [9210.26, 0.26], [27089, 0.33], [54178, 0.39], [78016.32, 0.50]];
+  var MINBASE = 17243.42;
+  E.register({
+    code: 'SI', name: 'Slovinsko', currency: 'EUR', aw: 30135, perUSD: 0.88, awPPP: 53697,
+    calc: function (earn) {
+      var on = earn > 0 ? 1 : 0;
+      var ssc = 0.226 * earn, chc = on * 441.7;
+      var add = E.pos(19736.99 - 1.17259 * earn);
+      var al = Math.min(on * 5260 + add + ssc + chc, earn);
+      var x = E.pos(earn - al);
+      var t = E.tax(x, sch);
+      var low = on && earn < MINBASE ? (0.166 + 0.226) * (MINBASE - earn) : 0;
+      return {
+        ded: [['Všeobecná úľava', Math.min(on * 5260, earn)], ['Dodatočná úľava pre nízke príjmy', Math.min(add, E.pos(earn - 5260))], ['Odvody zamestnanca', ssc + chc]],
+        taxBase: x,
+        grossTax: t,
+        credits: [],
+        cgTax: t,
+        local: [],
+        ee: [['Sociálne a zdravotné poistenie (22,6 %)', ssc], ['Povinný zdravotný príspevok (paušál)', chc]],
+        er: [['Sociálne a zdravotné poistenie (16,6 %)', 0.166 * earn + low]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+// Slovensko – OECD Taxing Wages 2026, kapitola Slovak Republic (2025)
+(function (E) {
+  var MLS = 273.99;                 // životné minimum (basic_adult)
+  var MSSAB = 188760;               // max. vymeriavací základ sociálne poistenie (11 × AW(t-2))
+  var schedule = [[0, 0.19], [48441.43, 0.25]];
+  E.register({
+    code: 'SK', name: 'Slovensko', currency: 'EUR', aw: 19590, perUSD: 0.88, awPPP: 38118,
+    calc: function (earn) {
+      // Odvody zamestnanca
+      var hicAllow = earn <= 4560 ? earn : E.pos(4560 - 2 * (earn - 4560)); // odpočítateľná položka ZP (zjednodušene ročne)
+      var eeHealth = 0.04 * E.pos(earn - Math.min(hicAllow, earn));
+      var socBase = Math.min(earn, MSSAB);
+      var eeSoc = 0.094 * socBase;
+      var erHealth = 0.11 * earn;
+      var minHIC = 0.15 * MLS * 12;   // minimálne zdravotné poistenie (zamestnanec + zamestnávateľ)
+      if (earn > 0 && eeHealth + erHealth < minHIC) eeHealth = minHIC - erHealth;
+      var ssc = eeHealth + eeSoc;
+      // Nezdaniteľná časť na daňovníka
+      var basic = (earn - ssc <= 92.8 * MLS) ? 21 * MLS : E.pos(44.2 * MLS - 0.25 * (earn - ssc));
+      var base = E.pos(earn - ssc - basic);
+      var tax = E.tax(base, schedule);
+      return {
+        ded: [['Odvody zamestnanca', ssc], ['Nezdaniteľná časť na daňovníka', basic]],
+        taxBase: base,
+        grossTax: tax,
+        credits: [],
+        cgTax: tax,
+        local: [],
+        ee: [['Zdravotné poistenie (4 %)', eeHealth], ['Sociálne poistenie (9,4 %)', eeSoc]],
+        er: [['Zdravotné poistenie (11 %)', erHealth], ['Sociálne poistenie (20,4 %, bez II. piliera)', 0.204 * socBase], ['Úrazové poistenie (0,8 %)', 0.008 * earn]],
+        cash: []
+      };
+    }
+  });
+})(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
+</script>
+  <script>
+/* Používateľské rozhranie mzdovej kalkulačky. */
+(function () {
+  'use strict';
+  var E = window.WageEngine;
+  var ALL = Object.keys(E.COUNTRIES).sort(function (a, b) {
+    return E.COUNTRIES[a].name.localeCompare(E.COUNTRIES[b].name, 'sk');
+  });
+  var PRESETS = { v4: ['SK', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
+  var USD_EUR = 0.88;
+  var SERIES = 8;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var selected = ['SK', 'CZ', 'AT', 'HU', 'PL', 'DE'];
+
+  // ---------- prepočty mien ----------
+  function pppFactor(m) { return m.aw / m.awPPP; }           // národná mena za 1 USD PPP
+  function fxEUR(m) { return m.perUSD / USD_EUR; }           // národná mena za 1 EUR
+  function state() {
+    return {
+      mode: document.querySelector('input[name=mode]:checked').value,
+      mult: parseFloat($('awMult').value) || 0,
+      nominal: parseFloat($('nominal').value) || 0,
+      conv: $('conv').value,
+      period: $('period').value,
+      display: $('display').value,
+      sortBy: $('sortBy').value,
+      curve: $('curveMetric').value
+    };
+  }
+  function earnFor(m, s) {
+    if (s.mode === 'aw') return m.aw * s.mult;
+    var eurYear = s.nominal * (s.period === 'month' ? 12 : 1);
+    if (s.conv === 'fx') return eurYear * fxEUR(m);
+    var sk = E.COUNTRIES.SK;
+    return eurYear / pppFactor(sk) * pppFactor(m);
+  }
+  function disp(v, m, s) {
+    var x = v;
+    if (s.display === 'eur') x = v / fxEUR(m);
+    else if (s.display === 'ppp') x = v / pppFactor(m);
+    return s.period === 'month' ? x / 12 : x;
+  }
+  function unit(m, s) { return s.display === 'eur' ? '€' : s.display === 'ppp' ? 'USD PPP' : m.currency; }
+  var nf0 = new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 });
+  var nf1 = new Intl.NumberFormat('sk-SK', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function money(v, m, s) { var x = disp(v, m, s); return nf0.format(Math.round(x) === 0 ? 0 : x) + ' ' + unit(m, s); }
+  // Suma so znamienkom z pohľadu zamestnanca: sign = '−' (zrážka) alebo '+' (príjem); záporná hodnota otočí znamienko.
+  function signed(v, m, s, sign) {
+    var x = disp(v, m, s);
+    if (Math.abs(x) < 0.5) return money(0, m, s);
+    var neg = x < 0;
+    var sg = sign === '−' ? (neg ? '+' : '−') : (neg ? '−' : '+');
+    return sg + money(Math.abs(v), m, s);
+  }
+  function pct(v) { return nf1.format(v * 100) + ' %'; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Farba patrí krajine: pridelený slot sa nemení, kým krajina zostáva v grafe.
+  var slotOf = {};
+  function assignSlots(codes) {
+    Object.keys(slotOf).forEach(function (c) { if (codes.indexOf(c) < 0) delete slotOf[c]; });
+    codes.forEach(function (c) {
+      if (slotOf[c] != null) return;
+      var used = Object.keys(slotOf).map(function (k) { return slotOf[k]; });
+      for (var i = 0; i < SERIES; i++) if (used.indexOf(i) < 0) { slotOf[c] = i; break; }
+    });
+  }
+  function colorOf(code) { return 'var(--series-' + ((slotOf[code] || 0) + 1) + ')'; }
+
+  // ---------- výber krajín ----------
+  function buildCountryList() {
+    var html = ALL.map(function (c) {
+      var m = E.COUNTRIES[c];
+      return '<label><input type="checkbox" value="' + c + '"' + (selected.indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(m.name) + '</label>';
+    }).join('');
+    $('countryList').innerHTML = html;
+  }
+  $('countryList').addEventListener('change', function (e) {
+    var c = e.target.value;
+    if (e.target.checked) { if (selected.indexOf(c) < 0) selected.push(c); }
+    else selected = selected.filter(function (x) { return x !== c; });
+    render();
+  });
+  document.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () { selected = PRESETS[b.dataset.preset].slice(); buildCountryList(); render(); });
+  });
+
+  // ---------- výpočet ----------
+  function results(s) {
+    var rows = selected.map(function (c) {
+      var m = E.COUNTRIES[c];
+      var r = E.compute(m, earnFor(m, s));
+      r.code = c; r.model = m;
+      return r;
+    });
+    if (s.sortBy) rows.sort(function (a, b) { return s.sortBy === 'net' || s.sortBy === 'labourCost' ? disp(b[s.sortBy], b.model, s) - disp(a[s.sortBy], a.model, s) : b[s.sortBy] - a[s.sortBy]; });
+    return rows;
+  }
+
+  // ---------- tabuľka porovnania ----------
+  function renderTable(rows, s) {
+    if (!rows.length) { $('compare').innerHTML = '<tbody><tr><td>Vyberte aspoň jednu krajinu.</td></tr></tbody>'; return; }
+    var head = '<thead><tr><th></th>' + rows.map(function (r) {
+      return '<th><a href="#det-' + r.code + '" data-open="' + r.code + '">' + esc(r.model.name) + '</a></th>';
+    }).join('') + '</tr></thead>';
+    function line(cls, label, f) {
+      return '<tr class="' + cls + '"><td>' + label + '</td>' + rows.map(function (r) { return '<td>' + f(r) + '</td>'; }).join('') + '</tr>';
+    }
+    var per = s.period === 'month' ? 'mesačne' : 'ročne';
+    var body = '<tbody>' +
+      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Mzda (' + per + ')</td></tr>' +
+      line('key', 'Hrubá mzda', function (r) { return money(r.gross, r.model, s); }) +
+      line('sub', 'násobok priemernej mzdy', function (r) { return nf0.format(r.pctAW * 100) + ' %'; }) +
+      line('sub', 'priemerná mzda krajiny', function (r) { return money(r.aw, r.model, s); }) +
+      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Zamestnanec</td></tr>' +
+      line('', 'Odvody zamestnanca', function (r) { return signed(r.eeSSC, r.model, s, '−'); }) +
+      line('', 'Daň z príjmu', function (r) { return signed(r.incomeTax, r.model, s, '−'); }) +
+      line('sub', 'z toho štátna (vrátane kreditov)', function (r) { return money(r.cgTax, r.model, s); }) +
+      line('sub', 'z toho miestna / regionálna', function (r) { return money(r.localTax, r.model, s); }) +
+      line('', 'Dávky (cash transfers)', function (r) { return signed(r.cash, r.model, s, '+'); }) +
+      line('key', 'Čistá mzda', function (r) { return money(r.net, r.model, s); }) +
+      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Zamestnávateľ</td></tr>' +
+      line('', 'Odvody zamestnávateľa a mzdové dane', function (r) { return signed(r.erSSC, r.model, s, '+'); }) +
+      line('key', 'Celková cena práce', function (r) { return money(r.labourCost, r.model, s); }) +
+      line('sub', 'čistá mzda / cena práce', function (r) { return pct(r.net / r.labourCost); }) +
+      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Sadzby</td></tr>' +
+      line('', 'Priemerná sadzba dane z príjmu', function (r) { return pct(r.avgIncomeTax); }) +
+      line('', 'Odvody zamestnanca / hrubá mzda', function (r) { return pct(r.avgEeSSC); }) +
+      line('rate', 'Efektívne zdanenie zamestnanca', function (r) { return pct(r.effectiveRate); }) +
+      line('rate', 'Daňový klin', function (r) { return pct(r.taxWedge); }) +
+      line('rate', 'ERM – efektívna hraničná sadzba', function (r) { return pct(r.marginalTaxWedge); }) +
+      line('', 'Hraničná sadzba zamestnanca', function (r) { return pct(r.marginalNetRate); }) +
+      '</tbody>';
+    $('compare').innerHTML = head + body;
+  }
+  $('compare').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-open]');
+    if (!a) return;
+    var d = $('det-' + a.dataset.open);
+    if (d) d.open = true;
+  });
+
+  // ---------- tooltip ----------
+  var tip = $('tooltip');
+  function showTip(html, ev) {
+    tip.innerHTML = html; tip.hidden = false;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+
+  // ---------- graf: štruktúra ceny práce ----------
+  var STACK = [
+    { key: 'net', label: 'Čistá mzda', color: 'var(--series-1)' },
+    { key: 'tax', label: 'Daň z príjmu (po dávkach)', color: 'var(--series-2)' },
+    { key: 'ee', label: 'Odvody zamestnanca', color: 'var(--series-3)' },
+    { key: 'er', label: 'Odvody zamestnávateľa a mzdové dane', color: 'var(--series-4)' }
+  ];
+  $('legendStack').innerHTML = STACK.map(function (k) { return '<span><span class="sw" style="background:' + k.color + '"></span>' + k.label + '</span>'; }).join('');
+  function renderStack(rows, s) {
+    var el = $('stackChart');
+    if (!rows.length) { el.innerHTML = ''; return; }
+    var W = 900, labelW = 120, valW = 70, rowH = 26, gap = 10, top = 6;
+    var H = top + rows.length * (rowH + gap) + 24;
+    var plotW = W - labelW - valW;
+    var maxTot = Math.max(1, Math.max.apply(null, rows.map(function (r) {
+      return (Math.max(0, r.net) + Math.max(0, r.incomeTax - r.cash) + r.eeSSC + r.erSSC) / r.labourCost;
+    })));
+    var sx = function (v) { return v / maxTot * plotW; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Štruktúra ceny práce podľa krajín">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      var x = labelW + sx(t);
+      svg += '<line class="gridline" x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + (H - 20) + '"/>' +
+        '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle">' + (t * 100) + ' %</text>';
+    });
+    rows.forEach(function (r, i) {
+      var y = top + i * (rowH + gap);
+      var lc = r.labourCost || 1;
+      var parts = { net: Math.max(0, r.net) / lc, tax: Math.max(0, r.incomeTax - r.cash) / lc, ee: r.eeSSC / lc, er: r.erSSC / lc };
+      svg += '<text class="lbl" x="' + (labelW - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end">' + esc(r.model.name) + '</text>';
+      var x = labelW;
+      var visible = STACK.filter(function (k) { return parts[k.key] > 0.0005; });
+      visible.forEach(function (k, j) {
+        var w = sx(parts[k.key]);
+        var gw = j < visible.length - 1 ? Math.max(0, w - 2) : w;   // 2px medzera medzi segmentmi
+        var rx = j === visible.length - 1 ? 4 : 0;
+        svg += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + gw + '" height="' + rowH + '" fill="' + k.color + '"' + (rx ? ' rx="4"' : '') + '/>';
+        if (rx && gw > 8) svg += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + Math.min(gw, 4) + '" height="' + rowH + '" fill="' + k.color + '"/>';
+        x += w;
+      });
+      svg += '<text class="lbl" x="' + (W - valW + 6) + '" y="' + (y + rowH / 2 + 4) + '">' + pct(r.taxWedge) + '</text>';
+      svg += '<rect data-i="' + i + '" x="0" y="' + (y - gap / 2) + '" width="' + W + '" height="' + (rowH + gap) + '" fill="transparent"/>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+    el.onmousemove = function (ev) {
+      var t = ev.target.closest('[data-i]');
+      if (!t) return hideTip();
+      var r = rows[+t.dataset.i];
+      showTip('<div class="tt-head">' + esc(r.model.name) + '</div>' +
+        '<div class="tt-row"><span>Čistá mzda</span><span>' + pct(r.net / r.labourCost) + '</span></div>' +
+        '<div class="tt-row"><span>Daň z príjmu − dávky</span><span>' + pct((r.incomeTax - r.cash) / r.labourCost) + '</span></div>' +
+        '<div class="tt-row"><span>Odvody zamestnanca</span><span>' + pct(r.eeSSC / r.labourCost) + '</span></div>' +
+        '<div class="tt-row"><span>Odvody zamestnávateľa</span><span>' + pct(r.erSSC / r.labourCost) + '</span></div>' +
+        '<div class="tt-row"><span><b>Daňový klin</b></span><span><b>' + pct(r.taxWedge) + '</b></span></div>', ev);
+    };
+    el.onmouseleave = hideTip;
+  }
+
+  // ---------- graf: priebeh podľa výšky mzdy ----------
+  var XS = []; for (var v = 0.25; v <= 3.0001; v += 0.025) XS.push(+v.toFixed(3));
+  var curveCache = {};
+  function curveData(code, metric) {
+    var k = code + '|' + metric;
+    if (!curveCache[k]) {
+      var m = E.COUNTRIES[code];
+      curveCache[k] = XS.map(function (x) { return E.compute(m, m.aw * x)[metric]; });
+    }
+    return curveCache[k];
+  }
+  function renderCurve(s, cur) {
+    var el = $('curveChart');
+    var codes = selected.slice(0, SERIES);
+    assignSlots(codes);
+    $('legendCurve').innerHTML = codes.map(function (c) { return '<span><span class="sw" style="background:' + colorOf(c) + '"></span>' + esc(E.COUNTRIES[c].name) + '</span>'; }).join('');
+    if (!codes.length) { el.innerHTML = ''; return; }
+    var W = 900, H = 360, L = 48, R = 16, T = 10, B = 34;
+    var data = codes.map(function (c) { return curveData(c, s.curve); });
+    var lo = 0, hi = 0.6;
+    data.forEach(function (d) { d.forEach(function (y) { if (y > hi) hi = y; if (y < lo) lo = y; }); });
+    hi = Math.min(1, Math.ceil(hi * 10) / 10); lo = Math.max(-0.5, Math.floor(lo * 10) / 10);
+    var sx = function (x) { return L + (x - XS[0]) / (XS[XS.length - 1] - XS[0]) * (W - L - R); };
+    var sy = function (y) { return T + (hi - Math.max(lo, Math.min(hi, y))) / (hi - lo) * (H - T - B); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Priebeh ukazovateľa podľa násobku priemernej mzdy">';
+    for (var g = lo; g <= hi + 1e-9; g += 0.1) {
+      svg += '<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(g) + '" y2="' + sy(g) + '"/>' +
+        '<text x="' + (L - 6) + '" y="' + (sy(g) + 4) + '" text-anchor="end">' + Math.round(g * 100) + ' %</text>';
+    }
+    [0.5, 1, 1.5, 2, 2.5, 3].forEach(function (x) {
+      svg += '<text x="' + sx(x) + '" y="' + (H - 12) + '" text-anchor="middle">' + nf1.format(x).replace(',0', '') + '×</text>';
+    });
+    svg += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
+    if (cur != null && cur >= XS[0] && cur <= XS[XS.length - 1]) {
+      svg += '<line class="now" x1="' + sx(cur) + '" x2="' + sx(cur) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+    }
+    data.forEach(function (d, i) {
+      var path = d.map(function (y, j) { return (j ? 'L' : 'M') + sx(XS[j]).toFixed(1) + ' ' + sy(y).toFixed(1); }).join('');
+      svg += '<path d="' + path + '" fill="none" stroke="' + colorOf(codes[i]) + '" stroke-width="2" stroke-linejoin="round"/>';
+    });
+    svg += '<g id="crossG"></g><rect id="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
+    el.innerHTML = svg;
+    var svgEl = el.querySelector('svg');
+    el.onmousemove = function (ev) {
+      var pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      var p = pt.matrixTransform(svgEl.getScreenCTM().inverse());
+      if (p.x < L || p.x > W - R) { hideTip(); el.querySelector('#crossG').innerHTML = ''; return; }
+      var j = Math.round((p.x - L) / (W - L - R) * (XS.length - 1));
+      j = Math.max(0, Math.min(XS.length - 1, j));
+      var cg = '<line class="cross" x1="' + sx(XS[j]) + '" x2="' + sx(XS[j]) + '" y1="' + T + '" y2="' + (H - B) + '"/>';
+      var order = codes.map(function (c, i) { return { c: c, y: data[i][j] }; }).sort(function (a, b) { return b.y - a.y; });
+      codes.forEach(function (c, i) {
+        cg += '<circle cx="' + sx(XS[j]) + '" cy="' + sy(data[i][j]) + '" r="4.5" fill="' + colorOf(c) + '" stroke="var(--surface-1)" stroke-width="2"/>';
+      });
+      el.querySelector('#crossG').innerHTML = cg;
+      showTip('<div class="tt-head">' + nf0.format(XS[j] * 100) + ' % priemernej mzdy</div>' + order.map(function (o) {
+        return '<div class="tt-row"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + colorOf(o.c) + '"></span>' + esc(E.COUNTRIES[o.c].name) + '</span><span>' + pct(o.y) + '</span></div>';
+      }).join(''), ev);
+    };
+    el.onmouseleave = function () { hideTip(); var g2 = el.querySelector('#crossG'); if (g2) g2.innerHTML = ''; };
+  }
+
+  // ---------- podrobný rozpis ----------
+  function renderDetails(rows, s) {
+    var open = {};
+    document.querySelectorAll('details.country').forEach(function (d) { if (d.open) open[d.id] = true; });
+    $('details').innerHTML = rows.map(function (r) {
+      var m = r.model, d = r.detail;
+      var M = function (v) { return money(v, m, s); };
+      var tr = function (cls, label, val) { return '<tr class="' + cls + '"><td>' + esc(label) + '</td><td class="n">' + val + '</td></tr>'; };
+      var list = function (items, sign) { return (items || []).filter(function (it) { return Math.abs(it[1]) > 0.005; }).map(function (it) { return tr('s', it[0], sign ? signed(it[1], m, s, sign) : M(it[1])); }).join(''); };
+      var h = '<table class="breakdown"><tbody>' +
+        tr('t', 'Hrubá mzda', M(r.gross)) +
+        tr('h', 'Daň z príjmu', '') +
+        list(d.ded, '−') +
+        tr('', 'Základ dane', M(d.taxBase)) +
+        tr('', 'Daň pred zľavami', M(d.grossTax)) +
+        list(d.credits, '−') +
+        (d.cgTaxParts ? list(d.cgTaxParts) : '') +
+        tr('', 'Štátna daň z príjmu (po zľavách)', M(r.cgTax)) +
+        list(d.local) +
+        tr('t', 'Daň z príjmu spolu', M(r.incomeTax)) +
+        tr('h', 'Odvody zamestnanca', '') +
+        list(d.ee) +
+        tr('t', 'Odvody zamestnanca spolu', M(r.eeSSC)) +
+        (r.cash ? tr('h', 'Dávky', '') + list(d.cash, '+') : '') +
+        tr('t', 'Čistá mzda', M(r.net)) +
+        tr('h', 'Zamestnávateľ', '') +
+        list(d.er) +
+        tr('t', 'Odvody zamestnávateľa spolu', M(r.erSSC)) +
+        tr('t', 'Celková cena práce', M(r.labourCost)) +
+        tr('h', 'Sadzby', '') +
+        tr('', 'Efektívne zdanenie zamestnanca', pct(r.effectiveRate)) +
+        tr('', 'Daňový klin', pct(r.taxWedge)) +
+        tr('', 'ERM – efektívna hraničná sadzba', pct(r.marginalTaxWedge)) +
+        tr('', 'Hraničná sadzba zamestnanca', pct(r.marginalNetRate)) +
+        '</tbody></table>';
+      var id = 'det-' + r.code;
+      return '<details class="country" id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span>' + esc(m.name) + '</span><span class="meta">čistá ' + M(r.net) +
+        ' · klin ' + pct(r.taxWedge) + ' · ERM ' + pct(r.marginalTaxWedge) + '</span></summary>' +
+        (m.note ? '<p class="note">' + esc(m.note) + '</p>' : '') + h + '</details>';
+    }).join('');
+  }
+
+  // ---------- hlavné vykreslenie ----------
+  function render() {
+    var s = state();
+    $('awField').classList.toggle('hidden', s.mode !== 'aw');
+    $('nomField').classList.toggle('hidden', s.mode !== 'nominal');
+    var rows = results(s);
+    renderTable(rows, s);
+    renderStack(rows, s);
+    renderCurve(s, s.mode === 'aw' ? s.mult : null);
+    renderDetails(rows, s);
+    try { localStorage.setItem('mzdy-state', JSON.stringify({ s: s, sel: selected })); } catch (e) { /* bez úložiska */ }
+  }
+
+  function restore() {
+    try {
+      var saved = JSON.parse(localStorage.getItem('mzdy-state'));
+      if (!saved) return;
+      selected = (saved.sel || selected).filter(function (c) { return E.COUNTRIES[c]; });
+      var s = saved.s;
+      document.querySelector('input[name=mode][value=' + (s.mode === 'nominal' ? 'nominal' : 'aw') + ']').checked = true;
+      $('awMult').value = s.mult; $('awSlider').value = s.mult; $('nominal').value = s.nominal;
+      ['conv', 'period', 'display', 'sortBy'].forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
+      if (s.curve) $('curveMetric').value = s.curve;
+    } catch (e) { /* ignorovať */ }
+  }
+
+  $('awSlider').addEventListener('input', function () { $('awMult').value = this.value; render(); });
+  $('awMult').addEventListener('input', function () { $('awSlider').value = this.value; render(); });
+  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric'].forEach(function (id) {
+    $(id).addEventListener(id === 'nominal' ? 'input' : 'change', render);
+  });
+  document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', render); });
+
+  restore();
+  buildCountryList();
+  render();
+})();
+</script>
+</body>
+</html>
