@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mzdová kalkulačka – porovnanie krajín EÚ (OECD Taxing Wages 2026)</title>
+  <meta name="claude:search" content="Mzdová kalkulačka, ktorá porovnáva zdanenie práce v krajinách EÚ podľa OECD Taxing Wages 2026. Zadáte hrubú mzdu ako násobok priemernej mzdy alebo sumu v eurách a uvidíte odvody, daň, čistú mzdu, cenu práce, daňový klin a efektívnu hraničnú sadzbu vedľa seba v tabuľke a grafoch. Ide o kalkulačku čistej mzdy a daňového klinu.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Mzdová kalkulačka</h1>
+    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ podľa OECD <em>Taxing Wages 2026</em> (daňový rok 2025, slobodný zamestnanec bez detí).</p>
+  </header>
+
+  <main class="viz-root">
+    <section class="panel controls" aria-label="Vstupy">
+      <div class="row">
+        <fieldset>
+          <legend>Zadanie mzdy</legend>
+          <label class="radio"><input type="radio" name="mode" value="aw" checked> Násobok priemernej mzdy krajiny</label>
+          <label class="radio"><input type="radio" name="mode" value="nominal"> Nominálna suma v EUR</label>
+        </fieldset>
+        <div class="field" id="awField">
+          <label for="awMult">Násobok priemernej mzdy (1 = 100 %)</label>
+          <input id="awMult" type="number" min="0" step="0.05" value="1">
+          <input id="awSlider" type="range" min="0.1" max="10" step="0.01" value="1" aria-label="Násobok priemernej mzdy">
+        </div>
+        <div class="field hidden" id="nomField">
+          <label for="nominal">Hrubá mzda v EUR</label>
+          <input id="nominal" type="number" min="0" step="10" value="2000">
+          <label for="conv">Prepočet do národnej meny</label>
+          <select id="conv">
+            <option value="fx">Výmenný kurz (rovnaká suma v €)</option>
+            <option value="ppp">Parita kúpnej sily (rovnaká kúpna sila ako na Slovensku)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="period">Obdobie</label>
+          <select id="period">
+            <option value="month">Mesačne (ročná suma / 12)</option>
+            <option value="year">Ročne</option>
+          </select>
+          <label for="display">Zobraziť sumy v</label>
+          <select id="display">
+            <option value="eur">EUR (výmenný kurz)</option>
+            <option value="local">Národnej mene</option>
+            <option value="ppp">USD v parite kúpnej sily</option>
+          </select>
+        </div>
+      </div>
+      <div class="countries">
+        <div class="countries-head">
+          <span>Krajiny</span>
+          <button type="button" data-preset="v4">V4 + Rakúsko</button>
+          <button type="button" data-preset="all">Všetky</button>
+          <button type="button" data-preset="none">Žiadna</button>
+        </div>
+        <div id="countryList" class="country-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Porovnanie">
+      <div class="section-head">
+        <h2>Porovnanie</h2>
+        <label class="inline">Zoradiť podľa
+          <select id="sortBy">
+            <option value="">poradia výberu</option>
+            <option value="taxWedge">daňového klinu</option>
+            <option value="marginalTaxWedge">ERM</option>
+            <option value="effectiveRate">efektívneho zdanenia</option>
+            <option value="net">čistej mzdy</option>
+            <option value="labourCost">ceny práce</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap"><table id="compare" class="compare"></table></div>
+      <p class="hint">Kliknite na názov krajiny v hlavičke tabuľky pre podrobný rozpis všetkých zložiek nižšie.</p>
+    </section>
+
+    <section class="panel" aria-label="Štruktúra ceny práce">
+      <h2>Kam idú peniaze z ceny práce</h2>
+      <p class="hint">Podiel z celkovej ceny práce (hrubá mzda + odvody zamestnávateľa). Súčet daní a odvodov = daňový klin (číslo vpravo).</p>
+      <div id="legendStack" class="legend"></div>
+      <div id="stackChart" class="chart"></div>
+    </section>
+
+    <section class="panel" aria-label="Priebeh podľa výšky mzdy">
+      <div class="section-head">
+        <h2>Ako sa mení zdanenie s výškou mzdy</h2>
+        <label class="inline">Ukazovateľ
+          <select id="curveMetric">
+            <option value="taxWedge">Daňový klin (priemerný)</option>
+            <option value="marginalTaxWedge">ERM – efektívna hraničná sadzba</option>
+            <option value="effectiveRate">Efektívne zdanenie zamestnanca</option>
+            <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
+          </select>
+        </label>
+        <label class="inline">Rozsah
+          <select id="curveRange">
+            <option value="3">do 3× priemernej mzdy</option>
+            <option value="5">do 5×</option>
+            <option value="10">do 10×</option>
+            <option value="20">do 20×</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín.</p>
+      <div id="legendCurve" class="legend"></div>
+      <div id="curveChart" class="chart"></div>
+    </section>
+
+    <section class="panel" aria-label="Podrobný rozpis">
+      <h2>Podrobný rozpis podľa krajín</h2>
+      <div id="details"></div>
+    </section>
+
+    <section class="panel method" aria-label="Metodika">
+      <h2>Metodika a definície</h2>
+      <ul>
+        <li><strong>Zdroj:</strong> OECD (2026), <em>Taxing Wages 2026</em>, časť II – parametre a daňové rovnice jednotlivých krajín pre rok 2025. Každý model krajiny je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>).</li>
+        <li><strong>Domácnosť:</strong> slobodný zamestnanec bez detí, celý rok zamestnaný na plný úväzok, bez neštandardných odpočtov.</li>
+        <li><strong>Efektívne zdanenie</strong> = (daň z príjmu + odvody zamestnanca − dávky) / hrubá mzda.</li>
+        <li><strong>Daňový klin</strong> = (daň z príjmu + odvody zamestnanca + odvody zamestnávateľa a mzdové dane − dávky) / celková cena práce.</li>
+        <li><strong>ERM (efektívna hraničná sadzba)</strong> = koľko z každého ďalšieho eura ceny práce zoberú dane a odvody: 1 − Δčistá mzda / Δcena práce, pri zvýšení hrubej mzdy o 1 jednotku meny (v OECD „marginal tax wedge“). Hraničná sadzba zamestnanca je to isté vo vzťahu k hrubej mzde.</li>
+        <li><strong>Daň z príjmu</strong> zahŕňa aj miestne a regionálne dane a dane z miezd, ktoré OECD klasifikuje ako daň z príjmu (napr. CSG/CRDS vo Francúzsku, USC v Írsku). Povinné platby do súkromných fondov (napr. II. pilier) OECD nepovažuje za odvody, a preto nie sú v kline.</li>
+        <li><strong>Prepočet mien:</strong> kurzy a parity kúpnej sily podľa OECD za rok 2025 (EUR 0,88 = USD 1).</li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/countries/AT.js"></script>
+  <script src="js/countries/BE.js"></script>
+  <script src="js/countries/CZ.js"></script>
+  <script src="js/countries/DE.js"></script>
+  <script src="js/countries/DK.js"></script>
+  <script src="js/countries/EE.js"></script>
+  <script src="js/countries/ES.js"></script>
+  <script src="js/countries/FI.js"></script>
+  <script src="js/countries/FR.js"></script>
+  <script src="js/countries/GR.js"></script>
+  <script src="js/countries/HU.js"></script>
+  <script src="js/countries/IE.js"></script>
+  <script src="js/countries/IT.js"></script>
+  <script src="js/countries/LT.js"></script>
+  <script src="js/countries/LU.js"></script>
+  <script src="js/countries/LV.js"></script>
+  <script src="js/countries/NL.js"></script>
+  <script src="js/countries/PL.js"></script>
+  <script src="js/countries/PT.js"></script>
+  <script src="js/countries/SE.js"></script>
+  <script src="js/countries/SI.js"></script>
+  <script src="js/countries/SK.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
