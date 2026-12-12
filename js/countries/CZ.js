@@ -10,6 +10,7 @@
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu', base: earn, sch: [[0, 0.15], [BRACKET, 0.23]] }],
         grossTax: gross,
         credits: [['Zľava na poplatníka', cr]],
         cgTax: gross - cr,

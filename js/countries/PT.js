@@ -13,6 +13,7 @@
       return {
         ded: [['Špecifický odpočet (max. z 4 462,15 € a odvodov)', ded]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (IRS)', base: x, sch: sch }],
         grossTax: t,
         credits: capped < t ? [['Existenčné minimum', t - capped]] : [],
         cgTax: capped,

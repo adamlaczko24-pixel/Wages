@@ -17,6 +17,7 @@
       return {
         ded: [['Paušálne výdavky', workExp], ['Odvody na sociálne poistenie (13,71 %)', sscFull]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: [[0, 0.12], [120000, 0.32]] }],
         grossTax: t + sol,
         credits: [['Daňová zľava (3 600 PLN)', cr]],
         cgTax: t - cr + sol,

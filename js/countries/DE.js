@@ -10,6 +10,8 @@
     if (x <= 277825) return 0.42 * x - 10911.92;
     return 0.45 * x - 19246.67;
   }
+  // Zóny pre rozpis (v 2. a 3. zóne je hraničná sadzba lineárne rastúca, preto sa daň v pásme počíta vzorcom)
+  var deZones = [[0, 0], [12096, 0.14], [17443, 0.2397], [68480, 0.42], [277825, 0.45]];
   // Odvody: vrátia {ee:{...}, er:{...}} podľa pásma (minijob, prechodné pásmo, štandard)
   function ssc(earn) {
     var ee = { sick: 0, pens: 0, unemp: 0, care: 0 }, er = { sick: 0, pens: 0, unemp: 0, care: 0, mini: 0 };
@@ -49,6 +51,7 @@
       return {
         ded: [['Odpočet odvodov (dôchodkové, zdravotné, opatrovateľské)', sscAl], ['Paušál na výdavky (Werbungskosten)', workAl], ['Paušál na osobitné výdavky', se]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu – nemecký vzorec (sadzba rastie plynule)', base: taxInc, sch: deZones, fn: itax, rateLabels: ['0 %', '14 – 24 %', '24 – 42 %', '42 %', '45 %'] }],
         grossTax: t + soli,
         credits: [],
         cgTax: t + soli,

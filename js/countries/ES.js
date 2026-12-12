@@ -7,6 +7,7 @@
     [60000, 8942.46, 0.2171], [62000, 9376.59, 0.2216], [72000, 11592.26, 0.2243], [90000, 15629.04, 0.2298], [100000, 17927.16, 0.2316], [120000, 22559.39, 0.2344],
     [150000, 29590.93, 0.2362], [175000, 35495.54, 0.239], [200000, 41469.48, 0.2408]];
   function look(x, t) { var r = t[0]; for (var i = 0; i < t.length; i++) if (x >= t[i][0]) r = t[i]; return Math.max(0, r[1] + (x - r[0]) * r[2]); }
+  function toSch(t) { return t.map(function (r) { return [r[0], r[2]]; }); }
   var MIN = 16574.4, TOP = 58914, EE = 0.047 + 0.0155 + 0.0023, ER = 0.236 + 0.055 + 0.0147;
   E.register({
     code: 'ES', name: 'Španielsko', currency: 'EUR', aw: 32678, perUSD: 0.88, awPPP: 57517,
@@ -25,6 +26,7 @@
       return {
         ded: [['Odvody zamestnanca', ssc], ['Odpočet z príjmu zo zamestnania', Math.min(work, E.pos(earn - ssc))]],
         taxBase: x,
+        bands: [{ title: 'Štátna časť', base: x, sch: toSch(sg) }, { title: 'Regionálna časť', base: x, sch: toSch(sa) }],
         grossTax: st,
         credits: [['Osobné minimum 5 550 € (štátna časť)', stCr]],
         cgTax: st - stCr,

@@ -287,7 +287,7 @@
   // ---------- podrobný rozpis ----------
   function renderDetails(rows, s) {
     var open = {};
-    document.querySelectorAll('details.country').forEach(function (d) { if (d.open) open[d.id] = true; });
+    document.querySelectorAll('details.country, details.bands').forEach(function (d) { if (d.open) open[d.id] = true; });
     $('details').innerHTML = rows.map(function (r) {
       var m = r.model, d = r.detail;
       var M = function (v) { return money(v, m, s); };
@@ -319,10 +319,25 @@
         tr('', 'ERM – efektívna hraničná sadzba', pct(r.marginalTaxWedge)) +
         tr('', 'Hraničná sadzba zamestnanca', pct(r.marginalNetRate)) +
         '</tbody></table>';
+      var bandHtml = (d.bands || []).map(function (bd) {
+        var rows2 = E.bands(bd.base, bd.sch, bd.fn);
+        var totalTax = 0;
+        var body = rows2.map(function (x, i) {
+          totalTax += x.tax;
+          var active = x.amount > 0 && bd.base < x.hi + 1e-9 && bd.base > x.lo;
+          var range = M(x.lo).replace(/ [^ ]+$/, '') + (x.hi === Infinity ? ' a viac' : ' – ' + M(x.hi));
+          var rate = bd.rateLabels ? bd.rateLabels[i] : nf1.format(x.rate * 100).replace(',0', '') + ' %';
+          return '<tr class="' + (active ? 'cur' : (x.amount > 0 ? '' : 'off')) + '"><td>' + range + '</td><td class="n">' + rate + '</td><td class="n">' + M(x.amount) + '</td><td class="n">' + M(x.tax) + '</td></tr>';
+        }).join('');
+        return '<p class="bt">' + esc(bd.title) + ' · základ ' + M(bd.base) + '</p><table class="bands-t"><thead><tr><th>Pásmo</th><th class="n">Sadzba</th><th class="n">Príjem v pásme</th><th class="n">Daň v pásme</th></tr></thead><tbody>' + body +
+          '<tr class="t"><td>Spolu</td><td class="n">' + (bd.base > 0 ? 'priemer ' + pct(totalTax / bd.base) : '') + '</td><td class="n">' + M(bd.base) + '</td><td class="n">' + M(totalTax) + '</td></tr></tbody></table>';
+      }).join('');
+      if (bandHtml) bandHtml = '<details class="bands"' + (open['b-' + r.code] ? ' open' : '') + ' id="b-' + r.code + '"><summary>Rozpis podľa daňových pásiem</summary>' + bandHtml +
+        '<p class="note">Daň v pásmach je pred odpočítaním daňových zliav a kreditov. Zvýraznené je pásmo, v ktorom končí vaša mzda.</p></details>';
       var id = 'det-' + r.code;
       return '<details class="country" id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span>' + esc(m.name) + '</span><span class="meta">čistá ' + M(r.net) +
         ' · klin ' + pct(r.taxWedge) + ' · ERM ' + pct(r.marginalTaxWedge) + '</span></summary>' +
-        (m.note ? '<p class="note">' + esc(m.note) + '</p>' : '') + h + '</details>';
+        (m.note ? '<p class="note">' + esc(m.note) + '</p>' : '') + bandHtml + h + '</details>';
     }).join('');
   }
 

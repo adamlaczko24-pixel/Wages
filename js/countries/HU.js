@@ -8,6 +8,7 @@
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu', base: earn, sch: [[0, 0.15]] }],
         grossTax: t,
         credits: [],
         cgTax: t,

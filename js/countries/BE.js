@@ -24,6 +24,7 @@
       return {
         ded: [['Odvody zamestnanca', sscBase], ['Paušálne výdavky (30 %, max. 5 930)', workRel]],
         taxBase: taxInc,
+        bands: [{ title: 'Federálna daň (nezdaniteľné minimum 10 910 € sa odpočíta od najnižšieho pásma)', base: taxInc, sch: sch }],
         grossTax: gross,
         credits: [['Nezdaniteľné minimum 10 910 € (zdanené od spodného pásma)', exempt], ['Presun 24,957 % dane na regióny', (gross - exempt > 0 ? (gross - exempt) * 0.24957 : 0)], ['Vratný bonus pre nízkopríjmových', lic]],
         cgTax: init - lic,

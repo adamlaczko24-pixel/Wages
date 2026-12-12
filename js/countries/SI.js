@@ -15,6 +15,7 @@
       return {
         ded: [['Všeobecná úľava', Math.min(on * 5260, earn)], ['Dodatočná úľava pre nízke príjmy', Math.min(add, E.pos(earn - 5260))], ['Odvody zamestnanca', ssc + chc]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: sch }],
         grossTax: t,
         credits: [],
         cgTax: t,

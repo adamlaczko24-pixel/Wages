@@ -31,6 +31,7 @@
       return {
         ded: [['Odvody zamestnanca (z bežného príjmu)', sscC], ['Paušál na výdavky súvisiace s prácou', workRel], ['13. a 14. plat (zvlášť zdanené)', ncearn]],
         taxBase: ctbase,
+        bands: [{ title: 'Bežný príjem (12 platov)', base: ctbase, sch: schedule }, { title: '13. a 14. plat (po odvodoch)', base: E.pos(ncTaxed), sch: nciSchedule }],
         grossTax: gtax + taxNC,
         credits: [['Daňový bonus na dopravu (Verkehrsabsetzbetrag)', gtax - ntax]],
         cgTax: cg,

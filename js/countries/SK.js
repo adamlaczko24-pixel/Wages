@@ -22,6 +22,7 @@
       return {
         ded: [['Odvody zamestnanca', ssc], ['Nezdaniteľná časť na daňovníka', basic]],
         taxBase: base,
+        bands: [{ title: 'Daň z príjmu', base: base, sch: schedule }],
         grossTax: tax,
         credits: [],
         cgTax: tax,

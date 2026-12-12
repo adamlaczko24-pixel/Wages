@@ -18,6 +18,7 @@
       return {
         ded: [['Nezdaniteľné minimum (klesajúce)', b]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: [[0, 0.20], [CEIL, 0.32]] }],
         grossTax: t,
         credits: [],
         cgTax: t,

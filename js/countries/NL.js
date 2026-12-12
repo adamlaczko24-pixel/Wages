@@ -26,6 +26,7 @@
       return {
         ded: [['Príspevok do dôchodkového fondu (6,19 %)', pens]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (bez národného poistenia 27,65 % v 1. pásme)', base: x, sch: sch }],
         grossTax: t,
         credits: [['Všeobecná a pracovná zľava (podiel na dani)', cr * shareT]],
         cgTax: t - cr * shareT,

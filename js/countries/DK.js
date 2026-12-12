@@ -21,6 +21,7 @@
       return {
         ded: [['Príspevok na trh práce (8 %)', lmc], ['ATP (zamestnanec)', on * 1188], ['Odpočet za zamestnanie (12,3 %)', earnCr], ['Odpočet za prácu (job fradrag)', jobDed], ['Odpočet z dôchodkových príspevkov', pensDed]],
         taxBase: taxInc,
+        bands: [{ title: 'Štátna daň (bundskat + topskat) z osobného príjmu', base: persInc, sch: [[0, LOW], [TOP_T, LOW + TOP]] }, { title: 'Obecná daň', base: E.pos(taxInc - PA), sch: [[0, LOCAL]] }],
         grossTax: bottom + top,
         credits: [['Osobná nezdaniteľná suma (51 600 × 12,01 %)', pa]],
         cgTax: bottom + top - pa + lmc,

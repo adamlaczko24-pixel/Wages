@@ -23,6 +23,17 @@
     for (var i = 0; i < sch.length; i++) if (income > sch[i][0]) r = sch[i][1];
     return r;
   }
+  // Rozpis základu po pásmach: [{lo, hi, rate, amount, tax}]. fn = vlastná funkcia dane (napr. nemecký vzorec).
+  function bands(base, sch, fn) {
+    var out = [];
+    for (var i = 0; i < sch.length; i++) {
+      var lo = sch[i][0], hi = i + 1 < sch.length ? sch[i + 1][0] : Infinity;
+      var amount = Math.max(0, Math.min(base, hi) - lo);
+      var tax = fn ? (amount > 0 ? fn(Math.min(base, hi)) - fn(lo) : 0) : amount * sch[i][1];
+      out.push({ lo: lo, hi: hi, rate: sch[i][1], amount: amount, tax: tax });
+    }
+    return out;
+  }
   function pos(x) { return x > 0 ? x : 0; }
   function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
   // Taper(value, income, threshold, rate) podľa technickej poznámky OECD.
@@ -89,7 +100,7 @@
   }
 
   var api = {
-    tax: tax, rateAt: rateAt, pos: pos, clamp: clamp, taper: taper, sum: sum,
+    tax: tax, rateAt: rateAt, bands: bands, pos: pos, clamp: clamp, taper: taper, sum: sum,
     COUNTRIES: COUNTRIES, register: register, compute: compute, raw: raw
   };
   root.WageEngine = api;

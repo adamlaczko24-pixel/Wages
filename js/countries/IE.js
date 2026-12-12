@@ -14,6 +14,7 @@
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu (pred zľavami 4 000 €)', base: earn, sch: sch }, { title: 'USC', base: earn > 13000 ? earn : 0, sch: usc }],
         grossTax: t + u,
         credits: [['Osobná zľava + zľava pre zamestnancov (2 × 2 000 €)', cr]],
         cgTax: t - cr + u,

@@ -112,3 +112,13 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
 .method ul { margin: 0; padding-left: 18px; }
 .method li { margin: 4px 0; }
 @media (max-width: 600px) { .field { min-width: 100%; } }
+details.bands { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; }
+details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--accent); }
+.bt { margin: 8px 0 4px; font-weight: 600; font-size: 14px; }
+.bands-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin-bottom: 8px; }
+.bands-t th { text-align: left; font-size: 12px; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); padding: 3px 6px; }
+.bands-t td { padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+.bands-t .n { text-align: right; white-space: nowrap; }
+.bands-t tr.cur td { font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bands-t tr.off td { color: var(--text-secondary); }
+.bands-t tr.t td { font-weight: 700; border-top: 1px solid var(--border); }

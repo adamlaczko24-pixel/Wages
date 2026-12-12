@@ -28,6 +28,7 @@
       return {
         ded: [['Odvody zamestnanca', ssc]],
         taxBase: x,
+        bands: [{ title: 'Štátna daň (IRPEF)', base: x, sch: sch }, { title: 'Regionálna prirážka', base: E.pos(t - credits) > 0 ? x : 0, sch: regSch }],
         grossTax: t,
         credits: cr,
         cgTax: cg,

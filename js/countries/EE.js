@@ -13,6 +13,7 @@
       return {
         ded: [['Nezdaniteľná suma (klesajúca)', Math.min(basic, earn)], ['Odvody zamestnanca', ded - Math.min(basic, earn)]],
         taxBase: base,
+        bands: [{ title: 'Daň z príjmu', base: base, sch: [[0, 0.22]] }],
         grossTax: tax,
         credits: [],
         cgTax: tax,

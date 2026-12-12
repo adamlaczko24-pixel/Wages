@@ -20,6 +20,7 @@
       return {
         ded: [['Paušál na všeobecné výdavky', Math.min(480, earn)], ['Paušál na profesijné výdavky', Math.min(540, E.pos(earn - 480))], ['Odvody zamestnanca (odpočítateľné)', al - Math.min(1020, earn)]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (pred prirážkou 7 %)', base: x, sch: sch }],
         grossTax: t,
         credits: [['Daňový kredit pre zamestnancov (CIS)', wtc], ['CO2 daňový kredit', co2], ['Kredit pre minimálnu mzdu (CISSM)', smw]],
         cgTax: t - wtc - co2 - smw,

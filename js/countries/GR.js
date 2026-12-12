@@ -12,6 +12,7 @@
       return {
         ded: [['Odvody zamestnanca', ssc]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu', base: taxInc, sch: sch }],
         grossTax: t,
         credits: [['Daňová zľava (777 €, klesá o 2 % príjmu nad 12 000)', cr]],
         cgTax: t - cr,

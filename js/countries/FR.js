@@ -36,6 +36,7 @@
       return {
         ded: [['Odvody zamestnanca', ssc], ['Odpočítateľná CSG (6,8 %)', csgDed], ['Paušálne výdavky (10 %)', workExp]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu (impôt sur le revenu)', base: taxInc, sch: sch }],
         grossTax: t,
         credits: [['Décote (zníženie dane pre nízke príjmy)', t - incTax]],
         cgTax: incTax + csgDed + csgNoded,

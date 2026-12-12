@@ -26,6 +26,7 @@
       return {
         ded: [['Základný odpočet (grundavdrag)', b]],
         taxBase: x,
+        bands: [{ title: 'Obecná daň', base: x, sch: [[0, LOCAL]] }, { title: 'Štátna daň', base: x, sch: [[0, 0], [625800, 0.2]] }],
         grossTax: state,
         credits: [['Zápočet dôchodkového príspevku zamestnanca', ssc], ['Daňový kredit za prácu (jobbskatteavdrag)', eitc], ['Všeobecný daňový kredit', gen]],
         cgTax: state - ssc - eitc - gen,

@@ -19,6 +19,7 @@
       return {
         ded: [['Výdavky na dosiahnutie príjmu', workRel], ['Odvody zamestnanca (8,58 %)', sscAl], ['Základný odpočet (nízke príjmy)', lowInc]],
         taxBase: taxInc,
+        bands: [{ title: 'Štátna daň (+ obecná daň 7,54 % z celého základu)', base: taxInc, sch: sch }],
         grossTax: gross,
         credits: [['Daňový kredit za príjem zo zamestnania', Math.min(eitc, gross)]],
         cgTax: E.pos(gross - eitc) + broadcast,

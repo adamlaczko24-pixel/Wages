@@ -120,6 +120,16 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
 .method ul { margin: 0; padding-left: 18px; }
 .method li { margin: 4px 0; }
 @media (max-width: 600px) { .field { min-width: 100%; } }
+details.bands { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; }
+details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; color: var(--accent); }
+.bt { margin: 8px 0 4px; font-weight: 600; font-size: 14px; }
+.bands-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin-bottom: 8px; }
+.bands-t th { text-align: left; font-size: 12px; color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border); padding: 3px 6px; }
+.bands-t td { padding: 3px 6px; border-bottom: 1px solid var(--grid); }
+.bands-t .n { text-align: right; white-space: nowrap; }
+.bands-t tr.cur td { font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.bands-t tr.off td { color: var(--text-secondary); }
+.bands-t tr.t td { font-weight: 700; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
@@ -272,6 +282,17 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
     for (var i = 0; i < sch.length; i++) if (income > sch[i][0]) r = sch[i][1];
     return r;
   }
+  // Rozpis základu po pásmach: [{lo, hi, rate, amount, tax}]. fn = vlastná funkcia dane (napr. nemecký vzorec).
+  function bands(base, sch, fn) {
+    var out = [];
+    for (var i = 0; i < sch.length; i++) {
+      var lo = sch[i][0], hi = i + 1 < sch.length ? sch[i + 1][0] : Infinity;
+      var amount = Math.max(0, Math.min(base, hi) - lo);
+      var tax = fn ? (amount > 0 ? fn(Math.min(base, hi)) - fn(lo) : 0) : amount * sch[i][1];
+      out.push({ lo: lo, hi: hi, rate: sch[i][1], amount: amount, tax: tax });
+    }
+    return out;
+  }
   function pos(x) { return x > 0 ? x : 0; }
   function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
   // Taper(value, income, threshold, rate) podľa technickej poznámky OECD.
@@ -338,7 +359,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
   }
 
   var api = {
-    tax: tax, rateAt: rateAt, pos: pos, clamp: clamp, taper: taper, sum: sum,
+    tax: tax, rateAt: rateAt, bands: bands, pos: pos, clamp: clamp, taper: taper, sum: sum,
     COUNTRIES: COUNTRIES, register: register, compute: compute, raw: raw
   };
   root.WageEngine = api;
@@ -379,6 +400,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca (z bežného príjmu)', sscC], ['Paušál na výdavky súvisiace s prácou', workRel], ['13. a 14. plat (zvlášť zdanené)', ncearn]],
         taxBase: ctbase,
+        bands: [{ title: 'Bežný príjem (12 platov)', base: ctbase, sch: schedule }, { title: '13. a 14. plat (po odvodoch)', base: E.pos(ncTaxed), sch: nciSchedule }],
         grossTax: gtax + taxNC,
         credits: [['Daňový bonus na dopravu (Verkehrsabsetzbetrag)', gtax - ntax]],
         cgTax: cg,
@@ -423,6 +445,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', sscBase], ['Paušálne výdavky (30 %, max. 5 930)', workRel]],
         taxBase: taxInc,
+        bands: [{ title: 'Federálna daň (nezdaniteľné minimum 10 910 € sa odpočíta od najnižšieho pásma)', base: taxInc, sch: sch }],
         grossTax: gross,
         credits: [['Nezdaniteľné minimum 10 910 € (zdanené od spodného pásma)', exempt], ['Presun 24,957 % dane na regióny', (gross - exempt > 0 ? (gross - exempt) * 0.24957 : 0)], ['Vratný bonus pre nízkopríjmových', lic]],
         cgTax: init - lic,
@@ -448,6 +471,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu', base: earn, sch: [[0, 0.15], [BRACKET, 0.23]] }],
         grossTax: gross,
         credits: [['Zľava na poplatníka', cr]],
         cgTax: gross - cr,
@@ -473,6 +497,8 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
     if (x <= 277825) return 0.42 * x - 10911.92;
     return 0.45 * x - 19246.67;
   }
+  // Zóny pre rozpis (v 2. a 3. zóne je hraničná sadzba lineárne rastúca, preto sa daň v pásme počíta vzorcom)
+  var deZones = [[0, 0], [12096, 0.14], [17443, 0.2397], [68480, 0.42], [277825, 0.45]];
   // Odvody: vrátia {ee:{...}, er:{...}} podľa pásma (minijob, prechodné pásmo, štandard)
   function ssc(earn) {
     var ee = { sick: 0, pens: 0, unemp: 0, care: 0 }, er = { sick: 0, pens: 0, unemp: 0, care: 0, mini: 0 };
@@ -512,6 +538,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odpočet odvodov (dôchodkové, zdravotné, opatrovateľské)', sscAl], ['Paušál na výdavky (Werbungskosten)', workAl], ['Paušál na osobitné výdavky', se]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu – nemecký vzorec (sadzba rastie plynule)', base: taxInc, sch: deZones, fn: itax, rateLabels: ['0 %', '14 – 24 %', '24 – 42 %', '42 %', '45 %'] }],
         grossTax: t + soli,
         credits: [],
         cgTax: t + soli,
@@ -550,6 +577,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Príspevok na trh práce (8 %)', lmc], ['ATP (zamestnanec)', on * 1188], ['Odpočet za zamestnanie (12,3 %)', earnCr], ['Odpočet za prácu (job fradrag)', jobDed], ['Odpočet z dôchodkových príspevkov', pensDed]],
         taxBase: taxInc,
+        bands: [{ title: 'Štátna daň (bundskat + topskat) z osobného príjmu', base: persInc, sch: [[0, LOW], [TOP_T, LOW + TOP]] }, { title: 'Obecná daň', base: E.pos(taxInc - PA), sch: [[0, LOCAL]] }],
         grossTax: bottom + top,
         credits: [['Osobná nezdaniteľná suma (51 600 × 12,01 %)', pa]],
         cgTax: bottom + top - pa + lmc,
@@ -578,6 +606,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Nezdaniteľná suma (klesajúca)', Math.min(basic, earn)], ['Odvody zamestnanca', ded - Math.min(basic, earn)]],
         taxBase: base,
+        bands: [{ title: 'Daň z príjmu', base: base, sch: [[0, 0.22]] }],
         grossTax: tax,
         credits: [],
         cgTax: tax,
@@ -600,6 +629,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
     [60000, 8942.46, 0.2171], [62000, 9376.59, 0.2216], [72000, 11592.26, 0.2243], [90000, 15629.04, 0.2298], [100000, 17927.16, 0.2316], [120000, 22559.39, 0.2344],
     [150000, 29590.93, 0.2362], [175000, 35495.54, 0.239], [200000, 41469.48, 0.2408]];
   function look(x, t) { var r = t[0]; for (var i = 0; i < t.length; i++) if (x >= t[i][0]) r = t[i]; return Math.max(0, r[1] + (x - r[0]) * r[2]); }
+  function toSch(t) { return t.map(function (r) { return [r[0], r[2]]; }); }
   var MIN = 16574.4, TOP = 58914, EE = 0.047 + 0.0155 + 0.0023, ER = 0.236 + 0.055 + 0.0147;
   E.register({
     code: 'ES', name: 'Španielsko', currency: 'EUR', aw: 32678, perUSD: 0.88, awPPP: 57517,
@@ -618,6 +648,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', ssc], ['Odpočet z príjmu zo zamestnania', Math.min(work, E.pos(earn - ssc))]],
         taxBase: x,
+        bands: [{ title: 'Štátna časť', base: x, sch: toSch(sg) }, { title: 'Regionálna časť', base: x, sch: toSch(sa) }],
         grossTax: st,
         credits: [['Osobné minimum 5 550 € (štátna časť)', stCr]],
         cgTax: st - stCr,
@@ -652,6 +683,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Výdavky na dosiahnutie príjmu', workRel], ['Odvody zamestnanca (8,58 %)', sscAl], ['Základný odpočet (nízke príjmy)', lowInc]],
         taxBase: taxInc,
+        bands: [{ title: 'Štátna daň (+ obecná daň 7,54 % z celého základu)', base: taxInc, sch: sch }],
         grossTax: gross,
         credits: [['Daňový kredit za príjem zo zamestnania', Math.min(eitc, gross)]],
         cgTax: E.pos(gross - eitc) + broadcast,
@@ -704,6 +736,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', ssc], ['Odpočítateľná CSG (6,8 %)', csgDed], ['Paušálne výdavky (10 %)', workExp]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu (impôt sur le revenu)', base: taxInc, sch: sch }],
         grossTax: t,
         credits: [['Décote (zníženie dane pre nízke príjmy)', t - incTax]],
         cgTax: incTax + csgDed + csgNoded,
@@ -732,6 +765,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', ssc]],
         taxBase: taxInc,
+        bands: [{ title: 'Daň z príjmu', base: taxInc, sch: sch }],
         grossTax: t,
         credits: [['Daňová zľava (777 €, klesá o 2 % príjmu nad 12 000)', cr]],
         cgTax: t - cr,
@@ -755,6 +789,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu', base: earn, sch: [[0, 0.15]] }],
         grossTax: t,
         credits: [],
         cgTax: t,
@@ -784,6 +819,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [],
         taxBase: earn,
+        bands: [{ title: 'Daň z príjmu (pred zľavami 4 000 €)', base: earn, sch: sch }, { title: 'USC', base: earn > 13000 ? earn : 0, sch: usc }],
         grossTax: t + u,
         credits: [['Osobná zľava + zľava pre zamestnancov (2 × 2 000 €)', cr]],
         cgTax: t - cr + u,
@@ -828,6 +864,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', ssc]],
         taxBase: x,
+        bands: [{ title: 'Štátna daň (IRPEF)', base: x, sch: sch }, { title: 'Regionálna prirážka', base: E.pos(t - credits) > 0 ? x : 0, sch: regSch }],
         grossTax: t,
         credits: cr,
         cgTax: cg,
@@ -861,6 +898,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Nezdaniteľné minimum (klesajúce)', b]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: [[0, 0.20], [CEIL, 0.32]] }],
         grossTax: t,
         credits: [],
         cgTax: t,
@@ -896,6 +934,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Paušál na všeobecné výdavky', Math.min(480, earn)], ['Paušál na profesijné výdavky', Math.min(540, E.pos(earn - 480))], ['Odvody zamestnanca (odpočítateľné)', al - Math.min(1020, earn)]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (pred prirážkou 7 %)', base: x, sch: sch }],
         grossTax: t,
         credits: [['Daňový kredit pre zamestnancov (CIS)', wtc], ['CO2 daňový kredit', co2], ['Kredit pre minimálnu mzdu (CISSM)', smw]],
         cgTax: t - wtc - co2 - smw,
@@ -925,6 +964,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Nezdaniteľné minimum', Math.min(basic, earn)], ['Odvody zamestnanca', al - Math.min(basic, earn)]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: [[0, 0.255], [CEIL, 0.33]] }],
         grossTax: t + solEe,
         credits: [],
         cgTax: t + solEe,
@@ -967,6 +1007,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Príspevok do dôchodkového fondu (6,19 %)', pens]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (bez národného poistenia 27,65 % v 1. pásme)', base: x, sch: sch }],
         grossTax: t,
         credits: [['Všeobecná a pracovná zľava (podiel na dani)', cr * shareT]],
         cgTax: t - cr * shareT,
@@ -999,6 +1040,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Paušálne výdavky', workExp], ['Odvody na sociálne poistenie (13,71 %)', sscFull]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: [[0, 0.12], [120000, 0.32]] }],
         grossTax: t + sol,
         credits: [['Daňová zľava (3 600 PLN)', cr]],
         cgTax: t - cr + sol,
@@ -1027,6 +1069,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Špecifický odpočet (max. z 4 462,15 € a odvodov)', ded]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu (IRS)', base: x, sch: sch }],
         grossTax: t,
         credits: capped < t ? [['Existenčné minimum', t - capped]] : [],
         cgTax: capped,
@@ -1068,6 +1111,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Základný odpočet (grundavdrag)', b]],
         taxBase: x,
+        bands: [{ title: 'Obecná daň', base: x, sch: [[0, LOCAL]] }, { title: 'Štátna daň', base: x, sch: [[0, 0], [625800, 0.2]] }],
         grossTax: state,
         credits: [['Zápočet dôchodkového príspevku zamestnanca', ssc], ['Daňový kredit za prácu (jobbskatteavdrag)', eitc], ['Všeobecný daňový kredit', gen]],
         cgTax: state - ssc - eitc - gen,
@@ -1098,6 +1142,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Všeobecná úľava', Math.min(on * 5260, earn)], ['Dodatočná úľava pre nízke príjmy', Math.min(add, E.pos(earn - 5260))], ['Odvody zamestnanca', ssc + chc]],
         taxBase: x,
+        bands: [{ title: 'Daň z príjmu', base: x, sch: sch }],
         grossTax: t,
         credits: [],
         cgTax: t,
@@ -1135,6 +1180,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
       return {
         ded: [['Odvody zamestnanca', ssc], ['Nezdaniteľná časť na daňovníka', basic]],
         taxBase: base,
+        bands: [{ title: 'Daň z príjmu', base: base, sch: schedule }],
         grossTax: tax,
         credits: [],
         cgTax: tax,
@@ -1437,7 +1483,7 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
   // ---------- podrobný rozpis ----------
   function renderDetails(rows, s) {
     var open = {};
-    document.querySelectorAll('details.country').forEach(function (d) { if (d.open) open[d.id] = true; });
+    document.querySelectorAll('details.country, details.bands').forEach(function (d) { if (d.open) open[d.id] = true; });
     $('details').innerHTML = rows.map(function (r) {
       var m = r.model, d = r.detail;
       var M = function (v) { return money(v, m, s); };
@@ -1469,10 +1515,25 @@ details.country > summary .meta { font-weight: 400; color: var(--text-secondary)
         tr('', 'ERM – efektívna hraničná sadzba', pct(r.marginalTaxWedge)) +
         tr('', 'Hraničná sadzba zamestnanca', pct(r.marginalNetRate)) +
         '</tbody></table>';
+      var bandHtml = (d.bands || []).map(function (bd) {
+        var rows2 = E.bands(bd.base, bd.sch, bd.fn);
+        var totalTax = 0;
+        var body = rows2.map(function (x, i) {
+          totalTax += x.tax;
+          var active = x.amount > 0 && bd.base < x.hi + 1e-9 && bd.base > x.lo;
+          var range = M(x.lo).replace(/ [^ ]+$/, '') + (x.hi === Infinity ? ' a viac' : ' – ' + M(x.hi));
+          var rate = bd.rateLabels ? bd.rateLabels[i] : nf1.format(x.rate * 100).replace(',0', '') + ' %';
+          return '<tr class="' + (active ? 'cur' : (x.amount > 0 ? '' : 'off')) + '"><td>' + range + '</td><td class="n">' + rate + '</td><td class="n">' + M(x.amount) + '</td><td class="n">' + M(x.tax) + '</td></tr>';
+        }).join('');
+        return '<p class="bt">' + esc(bd.title) + ' · základ ' + M(bd.base) + '</p><table class="bands-t"><thead><tr><th>Pásmo</th><th class="n">Sadzba</th><th class="n">Príjem v pásme</th><th class="n">Daň v pásme</th></tr></thead><tbody>' + body +
+          '<tr class="t"><td>Spolu</td><td class="n">' + (bd.base > 0 ? 'priemer ' + pct(totalTax / bd.base) : '') + '</td><td class="n">' + M(bd.base) + '</td><td class="n">' + M(totalTax) + '</td></tr></tbody></table>';
+      }).join('');
+      if (bandHtml) bandHtml = '<details class="bands"' + (open['b-' + r.code] ? ' open' : '') + ' id="b-' + r.code + '"><summary>Rozpis podľa daňových pásiem</summary>' + bandHtml +
+        '<p class="note">Daň v pásmach je pred odpočítaním daňových zliav a kreditov. Zvýraznené je pásmo, v ktorom končí vaša mzda.</p></details>';
       var id = 'det-' + r.code;
       return '<details class="country" id="' + id + '"' + (open[id] ? ' open' : '') + '><summary><span>' + esc(m.name) + '</span><span class="meta">čistá ' + M(r.net) +
         ' · klin ' + pct(r.taxWedge) + ' · ERM ' + pct(r.marginalTaxWedge) + '</span></summary>' +
-        (m.note ? '<p class="note">' + esc(m.note) + '</p>' : '') + h + '</details>';
+        (m.note ? '<p class="note">' + esc(m.note) + '</p>' : '') + bandHtml + h + '</details>';
     }).join('');
   }
 
