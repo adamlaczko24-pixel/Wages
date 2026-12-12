@@ -24,7 +24,8 @@
       period: $('period').value,
       display: $('display').value,
       sortBy: $('sortBy').value,
-      curve: $('curveMetric').value
+      curve: $('curveMetric').value,
+      range: parseFloat($('curveRange').value) || 3
     };
   }
   function earnFor(m, s) {
@@ -210,10 +211,17 @@
   }
 
   // ---------- graf: priebeh podľa výšky mzdy ----------
-  var XS = []; for (var v = 0.25; v <= 3.0001; v += 0.025) XS.push(+v.toFixed(3));
+  // Body na osi X: od 0,05 do max, ~240 bodov (jemnejší krok pri menšom rozsahu).
+  var XS = [], xsMax = 0;
+  function setRange(max) {
+    if (max === xsMax) return;
+    xsMax = max; XS = [];
+    var lo = max <= 3 ? 0.25 : 0.1, n = 240;
+    for (var i = 0; i <= n; i++) XS.push(+(lo + (max - lo) * i / n).toFixed(4));
+  }
   var curveCache = {};
   function curveData(code, metric) {
-    var k = code + '|' + metric;
+    var k = code + '|' + metric + '|' + xsMax;
     if (!curveCache[k]) {
       var m = E.COUNTRIES[code];
       curveCache[k] = XS.map(function (x) { return E.compute(m, m.aw * x)[metric]; });
@@ -224,6 +232,9 @@
     var el = $('curveChart');
     var codes = selected.slice(0, SERIES);
     assignSlots(codes);
+    var want = s.range;
+    if (cur != null && cur > want) want = [3, 5, 10, 20, 50].filter(function (r) { return r >= cur; })[0] || Math.ceil(cur);
+    setRange(want);
     $('legendCurve').innerHTML = codes.map(function (c) { return '<span><span class="sw" style="background:' + colorOf(c) + '"></span>' + esc(E.COUNTRIES[c].name) + '</span>'; }).join('');
     if (!codes.length) { el.innerHTML = ''; return; }
     var W = 900, H = 360, L = 48, R = 16, T = 10, B = 34;
@@ -238,7 +249,9 @@
       svg += '<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(g) + '" y2="' + sy(g) + '"/>' +
         '<text x="' + (L - 6) + '" y="' + (sy(g) + 4) + '" text-anchor="end">' + Math.round(g * 100) + ' %</text>';
     }
-    [0.5, 1, 1.5, 2, 2.5, 3].forEach(function (x) {
+    var tickStep = xsMax <= 3 ? 0.5 : xsMax <= 5 ? 1 : xsMax <= 10 ? 1 : xsMax <= 20 ? 2 : 5;
+    var ticks = []; for (var tx = tickStep; tx <= xsMax + 1e-9; tx += tickStep) ticks.push(+tx.toFixed(2));
+    ticks.forEach(function (x) {
       svg += '<text x="' + sx(x) + '" y="' + (H - 12) + '" text-anchor="middle">' + nf1.format(x).replace(',0', '') + '×</text>';
     });
     svg += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '"/>';
@@ -264,7 +277,7 @@
         cg += '<circle cx="' + sx(XS[j]) + '" cy="' + sy(data[i][j]) + '" r="4.5" fill="' + colorOf(c) + '" stroke="var(--surface-1)" stroke-width="2"/>';
       });
       el.querySelector('#crossG').innerHTML = cg;
-      showTip('<div class="tt-head">' + nf0.format(XS[j] * 100) + ' % priemernej mzdy</div>' + order.map(function (o) {
+      showTip('<div class="tt-head">' + nf1.format(XS[j]) + '× priemernej mzdy</div>' + order.map(function (o) {
         return '<div class="tt-row"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + colorOf(o.c) + '"></span>' + esc(E.COUNTRIES[o.c].name) + '</span><span>' + pct(o.y) + '</span></div>';
       }).join(''), ev);
     };
@@ -336,12 +349,13 @@
       $('awMult').value = s.mult; $('awSlider').value = s.mult; $('nominal').value = s.nominal;
       ['conv', 'period', 'display', 'sortBy'].forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
       if (s.curve) $('curveMetric').value = s.curve;
+      if (s.range) $('curveRange').value = String(s.range);
     } catch (e) { /* ignorovať */ }
   }
 
   $('awSlider').addEventListener('input', function () { $('awMult').value = this.value; render(); });
   $('awMult').addEventListener('input', function () { $('awSlider').value = this.value; render(); });
-  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric'].forEach(function (id) {
+  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange'].forEach(function (id) {
     $(id).addEventListener(id === 'nominal' ? 'input' : 'change', render);
   });
   document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', render); });

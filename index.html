@@ -24,7 +24,7 @@
         <div class="field" id="awField">
           <label for="awMult">Násobok priemernej mzdy (1 = 100 %)</label>
           <input id="awMult" type="number" min="0" step="0.05" value="1">
-          <input id="awSlider" type="range" min="0.1" max="5" step="0.01" value="1" aria-label="Násobok priemernej mzdy">
+          <input id="awSlider" type="range" min="0.1" max="10" step="0.01" value="1" aria-label="Násobok priemernej mzdy">
         </div>
         <div class="field hidden" id="nomField">
           <label for="nominal">Hrubá mzda v EUR</label>
@@ -96,8 +96,16 @@
             <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
           </select>
         </label>
+        <label class="inline">Rozsah
+          <select id="curveRange">
+            <option value="3">do 3× priemernej mzdy</option>
+            <option value="5">do 5×</option>
+            <option value="10">do 10×</option>
+            <option value="20">do 20×</option>
+          </select>
+        </label>
       </div>
-      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Graf zobrazí prvých 8 vybraných krajín.</p>
+      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín.</p>
       <div id="legendCurve" class="legend"></div>
       <div id="curveChart" class="chart"></div>
     </section>
