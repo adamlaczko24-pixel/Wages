@@ -5,12 +5,12 @@
   var ALL = Object.keys(E.COUNTRIES).sort(function (a, b) {
     return E.COUNTRIES[a].name.localeCompare(E.COUNTRIES[b].name, 'sk');
   });
-  var PRESETS = { v4: ['SK', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
+  var PRESETS = { v4: ['SK', 'SK26', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
   var USD_EUR = 0.88;
   var SERIES = 8;
   var $ = function (id) { return document.getElementById(id); };
 
-  var selected = ['SK', 'CZ', 'AT', 'HU', 'PL', 'DE'];
+  var selected = ['SK', 'SK26', 'CZ', 'AT', 'HU', 'PL'];
 
   // ---------- prepočty mien ----------
   function pppFactor(m) { return m.aw / m.awPPP; }           // národná mena za 1 USD PPP

@@ -135,7 +135,7 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
 <body>
   <header class="top">
     <h1>Mzdová kalkulačka</h1>
-    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ podľa OECD <em>Taxing Wages 2026</em> (daňový rok 2025, slobodný zamestnanec bez detí).</p>
+    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ podľa OECD <em>Taxing Wages 2026</em> (daňový rok 2025, slobodný zamestnanec bez detí). Slovensko navyše aj podľa legislatívy na rok 2026.</p>
   </header>
 
   <main class="viz-root">
@@ -249,6 +249,7 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
         <li><strong>Daňový klin</strong> = (daň z príjmu + odvody zamestnanca + odvody zamestnávateľa a mzdové dane − dávky) / celková cena práce.</li>
         <li><strong>ERM (efektívna hraničná sadzba)</strong> = koľko z každého ďalšieho eura ceny práce zoberú dane a odvody: 1 − Δčistá mzda / Δcena práce, pri zvýšení hrubej mzdy o 1 jednotku meny (v OECD „marginal tax wedge“). Hraničná sadzba zamestnanca je to isté vo vzťahu k hrubej mzde.</li>
         <li><strong>Daň z príjmu</strong> zahŕňa aj miestne a regionálne dane a dane z miezd, ktoré OECD klasifikuje ako daň z príjmu (napr. CSG/CRDS vo Francúzsku, USC v Írsku). Povinné platby do súkromných fondov (napr. II. pilier) OECD nepovažuje za odvody, a preto nie sú v kline.</li>
+        <li><strong>Slovensko 2026:</strong> podľa zákona č. 595/2003 Z. z. v znení zákona č. 261/2025 Z. z. (pásma 19/25/30/35 % pri 154,8/212,4/264-násobku životného minima, nezdaniteľná časť sa kráti od 91,8-násobku ŽM o tretinu základu) a zákona č. 580/2004 Z. z. (zdravotné poistenie zamestnanca 5 %). Životné minimum 284,13 €, maximálny vymeriavací základ 11 × 1 524 € mesačne. Priemerná mzda zostáva na úrovni 2025 podľa OECD, aby boli násobky porovnateľné.</li>
         <li><strong>Prepočet mien:</strong> kurzy a parity kúpnej sily podľa OECD za rok 2025 (EUR 0,88 = USD 1).</li>
       </ul>
     </section>
@@ -1156,41 +1157,59 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
 })(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
 </script>
   <script>
-// Slovensko – OECD Taxing Wages 2026, kapitola Slovak Republic (2025)
+// Slovensko – rok 2025 podľa OECD Taxing Wages 2026 (kapitola Slovak Republic)
+// a rok 2026 podľa platnej legislatívy (zákon č. 261/2025 Z. z. o konsolidácii verejných financií).
 (function (E) {
-  var MLS = 273.99;                 // životné minimum (basic_adult)
-  var MSSAB = 188760;               // max. vymeriavací základ sociálne poistenie (11 × AW(t-2))
-  var schedule = [[0, 0.19], [48441.43, 0.25]];
-  E.register({
-    code: 'SK', name: 'Slovensko', currency: 'EUR', aw: 19590, perUSD: 0.88, awPPP: 38118,
-    calc: function (earn) {
-      // Odvody zamestnanca
-      var hicAllow = earn <= 4560 ? earn : E.pos(4560 - 2 * (earn - 4560)); // odpočítateľná položka ZP (zjednodušene ročne)
-      var eeHealth = 0.04 * E.pos(earn - Math.min(hicAllow, earn));
-      var socBase = Math.min(earn, MSSAB);
-      var eeSoc = 0.094 * socBase;
-      var erHealth = 0.11 * earn;
-      var minHIC = 0.15 * MLS * 12;   // minimálne zdravotné poistenie (zamestnanec + zamestnávateľ)
-      if (earn > 0 && eeHealth + erHealth < minHIC) eeHealth = minHIC - erHealth;
-      var ssc = eeHealth + eeSoc;
-      // Nezdaniteľná časť na daňovníka
-      var basic = (earn - ssc <= 92.8 * MLS) ? 21 * MLS : E.pos(44.2 * MLS - 0.25 * (earn - ssc));
-      var base = E.pos(earn - ssc - basic);
-      var tax = E.tax(base, schedule);
-      return {
-        ded: [['Odvody zamestnanca', ssc], ['Nezdaniteľná časť na daňovníka', basic]],
-        taxBase: base,
-        bands: [{ title: 'Daň z príjmu', base: base, sch: schedule }],
-        grossTax: tax,
-        credits: [],
-        cgTax: tax,
-        local: [],
-        ee: [['Zdravotné poistenie (4 %)', eeHealth], ['Sociálne poistenie (9,4 %)', eeSoc]],
-        er: [['Zdravotné poistenie (11 %)', erHealth], ['Sociálne poistenie (20,4 %, bez II. piliera)', 0.204 * socBase], ['Úrazové poistenie (0,8 %)', 0.008 * earn]],
-        cash: []
-      };
-    }
-  });
+  function make(p) {
+    var MLS = p.mls;
+    var schedule = p.brackets.map(function (b) { return [b[0] * MLS, b[1]]; });
+    return {
+      code: p.code, name: p.name, currency: 'EUR', aw: 19590, perUSD: 0.88, awPPP: 38118, note: p.note,
+      calc: function (earn) {
+        var hicAllow = earn <= 4560 ? earn : E.pos(4560 - 2 * (earn - 4560)); // odpočítateľná položka ZP (380 €/mes., zaniká pri 570 €/mes.)
+        var eeHealth = p.eeHealth * E.pos(earn - Math.min(hicAllow, earn));
+        var socBase = Math.min(earn, p.mssab);
+        var eeSoc = 0.094 * socBase;
+        var erHealth = 0.11 * earn;
+        var minHIC = (p.eeHealth + 0.11) * MLS * 12;   // minimálne zdravotné poistenie (zamestnanec + zamestnávateľ)
+        if (earn > 0 && eeHealth + erHealth < minHIC) eeHealth = minHIC - erHealth;
+        var ssc = eeHealth + eeSoc;
+        var zd = earn - ssc;
+        var basic = zd <= p.allowThr * MLS ? 21 * MLS : E.pos(p.allowMax * MLS - p.allowRed * zd);
+        var base = E.pos(zd - basic);
+        var tax = E.tax(base, schedule);
+        return {
+          ded: [['Odvody zamestnanca', ssc], ['Nezdaniteľná časť na daňovníka', Math.min(basic, E.pos(zd))]],
+          taxBase: base,
+          bands: [{ title: 'Daň z príjmu', base: base, sch: schedule }],
+          grossTax: tax,
+          credits: [],
+          cgTax: tax,
+          local: [],
+          ee: [['Zdravotné poistenie (' + (p.eeHealth * 100) + ' %)', eeHealth], ['Sociálne poistenie (9,4 %)', eeSoc]],
+          er: [['Zdravotné poistenie (11 %)', erHealth], ['Sociálne poistenie (20,4 %, bez II. piliera)', 0.204 * socBase], ['Úrazové poistenie (0,8 %)', 0.008 * earn]],
+          cash: []
+        };
+      }
+    };
+  }
+  // 2025: OECD Taxing Wages 2026
+  E.register(make({
+    code: 'SK', name: 'Slovensko', mls: 273.99, mssab: 188760, eeHealth: 0.04,
+    allowThr: 92.8, allowMax: 44.2, allowRed: 0.25,
+    brackets: [[0, 0.19], [176.8, 0.25]]
+  }));
+  // 2026: zákon č. 595/2003 Z. z. v znení zákona č. 261/2025 Z. z.
+  //  - § 11 ods. 2: NČZD 21 × ŽM, krátenie od 91,8 × ŽM: 51,6 × ŽM − 1/3 základu
+  //  - § 15: 19 % do 154,8 × ŽM, 25 % do 212,4 × ŽM, 30 % do 264 × ŽM, 35 % nad
+  //  - zákon č. 580/2004 Z. z., § 38ezk: zdravotné poistenie 2026–2027 zamestnanec 5 %, zamestnávateľ 11 %
+  //  - ŽM platné k 1. 1. 2026 = 284,13 €; max. vymeriavací základ SP = 11 × 1 524 € (priemerná mzda 2024) mesačne
+  E.register(make({
+    code: 'SK26', name: 'Slovensko 2026', mls: 284.13, mssab: 11 * 1524 * 12, eeHealth: 0.05,
+    allowThr: 91.8, allowMax: 51.6, allowRed: 1 / 3,
+    brackets: [[0, 0.19], [154.8, 0.25], [212.4, 0.30], [264, 0.35]],
+    note: 'Legislatíva 2026 (zákon č. 261/2025 Z. z.). Priemerná mzda je ponechaná na úrovni 2025 podľa OECD (19 590 €), aby bol násobok porovnateľný s ostatnými krajinami. Ostatné krajiny sú za rok 2025.'
+  }));
 })(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
 </script>
   <script>
@@ -1201,12 +1220,12 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
   var ALL = Object.keys(E.COUNTRIES).sort(function (a, b) {
     return E.COUNTRIES[a].name.localeCompare(E.COUNTRIES[b].name, 'sk');
   });
-  var PRESETS = { v4: ['SK', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
+  var PRESETS = { v4: ['SK', 'SK26', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
   var USD_EUR = 0.88;
   var SERIES = 8;
   var $ = function (id) { return document.getElementById(id); };
 
-  var selected = ['SK', 'CZ', 'AT', 'HU', 'PL', 'DE'];
+  var selected = ['SK', 'SK26', 'CZ', 'AT', 'HU', 'PL'];
 
   // ---------- prepočty mien ----------
   function pppFactor(m) { return m.aw / m.awPPP; }           // národná mena za 1 USD PPP

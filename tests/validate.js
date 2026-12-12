@@ -10,6 +10,7 @@ let fails = 0;
 for (const code of Object.keys(E.COUNTRIES).sort()) {
   if (only && code !== only) continue;
   const m = E.COUNTRIES[code], r = ref[code];
+  if (!r) { console.log(`${code} bez referenčných údajov OECD (preskočené)`); continue; }
   const lines = [];
   [0.67, 1, 1.67].forEach((p, i) => {
     const earn = r.gross[i];
