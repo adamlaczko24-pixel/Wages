@@ -1,14 +1,15 @@
-// Litva – OECD Taxing Wages 2026, kapitola Lithuania (2025)
+// Litva – OECD Taxing Wages, kapitola Lithuania (2025: TW 2026, 2024: TW 2025; v roku 2014 Litva nebola členom OECD)
 (function (E) {
-  var CEIL = 126532.8, MINW = 12456;
+  function make(p) {
+  var CEIL = p.ceil, MINW = p.minw;
   function basicAl(earn) {
     if (earn < 8964) return earn;
     if (earn < MINW) return 8964;
-    if (earn < 28647.48) return E.pos(8964 - 0.49 * (earn - MINW));
+    if (earn < p.brk) return E.pos(8964 - p.red * (earn - MINW));
     return E.pos(4800 - 0.18 * (earn - 7704));
   }
-  E.register({
-    code: 'LT', name: 'Litva', currency: 'EUR', aw: 28474, perUSD: 0.88, awPPP: 56643,
+  return {
+    code: 'LT', year: p.year, name: 'Litva', currency: 'EUR', aw: p.aw, perUSD: p.perUSD, awPPP: p.awPPP,
     calc: function (earn) {
       var b = earn > 0 ? basicAl(earn) : 0;
       var x = E.pos(earn - b);
@@ -28,5 +29,8 @@
         cash: []
       };
     }
-  });
+  };
+  }
+  E.register(make({ year: 2025, aw: 28474, perUSD: 0.88, awPPP: 56643, ceil: 126532.8, minw: 12456, red: 0.49, brk: 28647.48 }));
+  E.register(make({ year: 2024, aw: 25757, perUSD: 0.92, awPPP: 52604, ceil: 114162, minw: 11088, red: 0.5, brk: 26004 }));
 })(typeof window !== 'undefined' ? window.WageEngine : require('../engine.js'));
