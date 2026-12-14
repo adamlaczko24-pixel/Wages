@@ -1,15 +1,21 @@
-// Overenie modelov voči tabuľkám OECD Taxing Wages 2026 (slobodný bez detí, 67/100/167 % AW).
-// Spustenie: node tests/validate.js [KÓD]
+// Overenie modelov voči tabuľkám OECD Taxing Wages (slobodný bez detí, 67/100/167 % AW).
+//  2025: Taxing Wages 2026, 2024: Taxing Wages 2025, 2014: Taxing Wages 2015.
+// Spustenie: node tests/validate.js [KÓD]   (napr. AT, AT-2024, alebo rok 2014)
 const fs = require('fs'), path = require('path');
 const E = require('../js/engine.js');
 const dir = path.join(__dirname, '../js/countries');
 fs.readdirSync(dir).filter(f => f.endsWith('.js')).forEach(f => require(path.join(dir, f)));
-const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'oecd_reference_single.json')));
+const refs = {
+  2025: JSON.parse(fs.readFileSync(path.join(__dirname, 'oecd_reference_single.json'))),
+  2024: JSON.parse(fs.readFileSync(path.join(__dirname, 'oecd_reference_2024.json'))),
+  2014: JSON.parse(fs.readFileSync(path.join(__dirname, 'oecd_reference_2014.json')))
+};
 const only = process.argv[2];
 let fails = 0;
 for (const code of Object.keys(E.COUNTRIES).sort()) {
-  if (only && code !== only) continue;
-  const m = E.COUNTRIES[code], r = ref[code];
+  const m = E.COUNTRIES[code];
+  if (only && code !== only && String(m.year) !== only && m.country !== only) continue;
+  const r = (refs[m.year] || {})[m.country];
   if (!r) { console.log(`${code} bez referenčných údajov OECD (preskočené)`); continue; }
   const lines = [];
   [0.67, 1, 1.67].forEach((p, i) => {

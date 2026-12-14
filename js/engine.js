@@ -48,7 +48,19 @@
   }
 
   var COUNTRIES = {};
-  function register(model) { COUNTRIES[model.code] = model; }
+  // Kurz EUR za 1 USD v jednotlivých rokoch (OECD Taxing Wages, tabuľka A.7).
+  var EUR_USD = { 2014: 0.75, 2024: 0.92, 2025: 0.88, 2026: 0.88 };
+  // Model krajiny pre daný rok. Kód: 'AT' (rok 2025), 'AT-2024', 'AT-2014', 'SK-2026'.
+  function register(model) {
+    model.year = model.year || 2025;
+    model.country = model.country || model.code;
+    model.code = model.country + (model.year === 2025 ? '' : '-' + model.year);
+    model.cname = model.cname || model.name;
+    model.name = model.cname + ' ' + model.year;
+    model.eurUSD = EUR_USD[model.year];
+    COUNTRIES[model.code] = model;
+  }
+  var YEARS = [2014, 2024, 2025, 2026];
 
   // Hrubý výpočet bez hraničných sadzieb.
   function raw(model, earn) {
@@ -101,7 +113,7 @@
 
   var api = {
     tax: tax, rateAt: rateAt, bands: bands, pos: pos, clamp: clamp, taper: taper, sum: sum,
-    COUNTRIES: COUNTRIES, register: register, compute: compute, raw: raw
+    COUNTRIES: COUNTRIES, YEARS: YEARS, register: register, compute: compute, raw: raw
   };
   root.WageEngine = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
