@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mzdová kalkulačka – porovnanie krajín EÚ (OECD Taxing Wages 2026)</title>
-  <meta name="claude:search" content="Mzdová kalkulačka, ktorá porovnáva zdanenie práce v krajinách EÚ podľa OECD Taxing Wages 2026. Zadáte hrubú mzdu ako násobok priemernej mzdy alebo sumu v eurách a uvidíte odvody, daň, čistú mzdu, cenu práce, daňový klin a efektívnu hraničnú sadzbu vedľa seba v tabuľke a grafoch. Ide o kalkulačku čistej mzdy a daňového klinu.">
+  <title>Mzdová kalkulačka – porovnanie krajín EÚ a severských krajín (OECD Taxing Wages)</title>
+  <meta name="claude:search" content="Mzdová kalkulačka, ktorá porovnáva zdanenie práce v krajinách EÚ, Nórsku a na Islande podľa OECD Taxing Wages za roky 2014, 2024 a 2025 (a Slovensko 2026). Zadáte hrubú mzdu ako násobok priemernej mzdy alebo sumu v eurách a uvidíte odvody, daň, čistú mzdu, cenu práce, daňový klin a efektívnu hraničnú sadzbu vedľa seba v tabuľke a grafoch. Ide o kalkulačku čistej mzdy a daňového klinu.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="top">
     <h1>Mzdová kalkulačka</h1>
-    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ podľa OECD <em>Taxing Wages 2026</em> (daňový rok 2025, slobodný zamestnanec bez detí). Slovensko navyše aj podľa legislatívy na rok 2026.</p>
+    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ, Nórsku a na Islande podľa OECD <em>Taxing Wages</em> za daňové roky 2014, 2024 a 2025 (slobodný zamestnanec bez detí). Slovensko navyše aj podľa legislatívy na rok 2026.</p>
   </header>
 
   <main class="viz-root">
@@ -51,11 +51,21 @@
       </div>
       <div class="countries">
         <div class="countries-head">
-          <span>Krajiny</span>
+          <span>Krajiny a roky</span>
+          <label class="inline">Rok
+            <select id="yearSel" aria-label="Rok pre vybrané krajiny a predvoľby">
+              <option value="2025" selected>2025</option>
+              <option value="2024">2024</option>
+              <option value="2014">2014</option>
+            </select>
+          </label>
           <button type="button" data-preset="v4">V4 + Rakúsko</button>
+          <button type="button" data-preset="nordic">Severské krajiny</button>
           <button type="button" data-preset="all">Všetky</button>
+          <button type="button" data-preset="sk">Slovensko v čase</button>
           <button type="button" data-preset="none">Žiadna</button>
         </div>
+        <p class="hint">Zmena roka presunie vybrané krajiny na zvolený rok. Jednotlivé roky môžete kombinovať aj priamo v mriežke (napr. Slovensko 2014 vedľa Slovenska 2025). Lotyšsko a Litva v roku 2014 neboli členmi OECD.</p>
         <div id="countryList" class="country-list"></div>
       </div>
     </section>
@@ -118,14 +128,15 @@
     <section class="panel method" aria-label="Metodika">
       <h2>Metodika a definície</h2>
       <ul>
-        <li><strong>Zdroj:</strong> OECD (2026), <em>Taxing Wages 2026</em>, časť II – parametre a daňové rovnice jednotlivých krajín pre rok 2025. Každý model krajiny je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>).</li>
+        <li><strong>Zdroje:</strong> OECD <em>Taxing Wages 2026</em> (daňový rok 2025), <em>Taxing Wages 2025</em> (rok 2024) a <em>Taxing Wages 2015</em> (rok 2014), časť o krajinách – parametre a daňové rovnice. Každý model krajiny a roka je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>). Kde sa parametre v publikácii líšia od rovníc alebo výsledných tabuliek, model sleduje výsledné tabuľky a odchýlka je uvedená v kóde (napr. hranice pásiem na Islande 2024).</li>
         <li><strong>Domácnosť:</strong> slobodný zamestnanec bez detí, celý rok zamestnaný na plný úväzok, bez neštandardných odpočtov.</li>
         <li><strong>Efektívne zdanenie</strong> = (daň z príjmu + odvody zamestnanca − dávky) / hrubá mzda.</li>
         <li><strong>Daňový klin</strong> = (daň z príjmu + odvody zamestnanca + odvody zamestnávateľa a mzdové dane − dávky) / celková cena práce.</li>
         <li><strong>ERM (efektívna hraničná sadzba)</strong> = koľko z každého ďalšieho eura ceny práce zoberú dane a odvody: 1 − Δčistá mzda / Δcena práce, pri zvýšení hrubej mzdy o 1 jednotku meny (v OECD „marginal tax wedge“). Hraničná sadzba zamestnanca je to isté vo vzťahu k hrubej mzde.</li>
         <li><strong>Daň z príjmu</strong> zahŕňa aj miestne a regionálne dane a dane z miezd, ktoré OECD klasifikuje ako daň z príjmu (napr. CSG/CRDS vo Francúzsku, USC v Írsku). Povinné platby do súkromných fondov (napr. II. pilier) OECD nepovažuje za odvody, a preto nie sú v kline.</li>
         <li><strong>Slovensko 2026:</strong> podľa zákona č. 595/2003 Z. z. v znení zákona č. 261/2025 Z. z. (pásma 19/25/30/35 % pri 154,8/212,4/264-násobku životného minima, nezdaniteľná časť sa kráti od 91,8-násobku ŽM o tretinu základu) a zákona č. 580/2004 Z. z. (zdravotné poistenie zamestnanca 5 %). Životné minimum 284,13 €, maximálny vymeriavací základ 11 × 1 524 € mesačne. Priemerná mzda zostáva na úrovni 2025 podľa OECD, aby boli násobky porovnateľné.</li>
-        <li><strong>Prepočet mien:</strong> kurzy a parity kúpnej sily podľa OECD za rok 2025 (EUR 0,88 = USD 1).</li>
+        <li><strong>Prepočet mien:</strong> kurzy a parity kúpnej sily podľa OECD za príslušný rok (EUR za 1 USD: 0,75 v roku 2014, 0,92 v roku 2024, 0,88 v roku 2025). Nominálna suma v EUR sa prepočíta kurzom daného roka; pri parite kúpnej sily ide o rovnakú kúpnu silu ako na Slovensku v tom istom roku. Sumy z roku 2014 nie sú upravené o infláciu – na porovnanie v čase je vhodnejší násobok priemernej mzdy.</li>
+        <li><strong>Nórsko a Island:</strong> nie sú v EÚ, ale sú doplnené pre úplnosť severských krajín. Nórske odvody zamestnávateľa sú priemerná sadzba podľa OECD (13 %), v skutočnosti závisia od regiónu.</li>
       </ul>
     </section>
   </main>
@@ -145,11 +156,13 @@
   <script src="js/countries/GR.js"></script>
   <script src="js/countries/HU.js"></script>
   <script src="js/countries/IE.js"></script>
+  <script src="js/countries/IS.js"></script>
   <script src="js/countries/IT.js"></script>
   <script src="js/countries/LT.js"></script>
   <script src="js/countries/LU.js"></script>
   <script src="js/countries/LV.js"></script>
   <script src="js/countries/NL.js"></script>
+  <script src="js/countries/NO.js"></script>
   <script src="js/countries/PL.js"></script>
   <script src="js/countries/PT.js"></script>
   <script src="js/countries/SE.js"></script>

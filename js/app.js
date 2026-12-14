@@ -2,19 +2,29 @@
 (function () {
   'use strict';
   var E = window.WageEngine;
-  var ALL = Object.keys(E.COUNTRIES).sort(function (a, b) {
-    return E.COUNTRIES[a].name.localeCompare(E.COUNTRIES[b].name, 'sk');
-  });
-  var PRESETS = { v4: ['SK', 'SK26', 'CZ', 'HU', 'PL', 'AT'], all: ALL.slice(), none: [] };
-  var USD_EUR = 0.88;
+  var YEARS = E.YEARS;
+  // Krajiny (bez ohľadu na rok) zoradené podľa názvu
+  var CC = [];
+  Object.keys(E.COUNTRIES).forEach(function (k) { var c = E.COUNTRIES[k].country; if (CC.indexOf(c) < 0) CC.push(c); });
+  function cname(cc) { return (E.COUNTRIES[cc] || E.COUNTRIES[codeFor(cc, 2025)] || {}).cname || cc; }
+  CC.sort(function (a, b) { return cname(a).localeCompare(cname(b), 'sk'); });
+  function codeFor(cc, y) { var c = cc + (y === 2025 ? '' : '-' + y); return E.COUNTRIES[c] ? c : null; }
+  function presetFor(list, y) { return list.map(function (cc) { return codeFor(cc, y); }).filter(Boolean); }
+  var PRESETS = {
+    v4: function (y) { return presetFor(['SK', 'CZ', 'HU', 'PL', 'AT'], y); },
+    nordic: function (y) { return presetFor(['DK', 'SE', 'NO', 'FI', 'IS'], y); },
+    sk: function () { return presetFor(['SK'], 2014).concat(presetFor(['SK'], 2024), presetFor(['SK'], 2025), presetFor(['SK'], 2026)); },
+    all: function (y) { return presetFor(CC, y); },
+    none: function () { return []; }
+  };
   var SERIES = 8;
   var $ = function (id) { return document.getElementById(id); };
 
-  var selected = ['SK', 'SK26', 'CZ', 'AT', 'HU', 'PL'];
+  var selected = ['SK', 'SK-2024', 'CZ', 'AT', 'HU', 'PL'];
 
   // ---------- prepočty mien ----------
   function pppFactor(m) { return m.aw / m.awPPP; }           // národná mena za 1 USD PPP
-  function fxEUR(m) { return m.perUSD / USD_EUR; }           // národná mena za 1 EUR
+  function fxEUR(m) { return m.perUSD / m.eurUSD; }          // národná mena za 1 EUR (kurz daného roka)
   function state() {
     return {
       mode: document.querySelector('input[name=mode]:checked').value,
@@ -25,14 +35,15 @@
       display: $('display').value,
       sortBy: $('sortBy').value,
       curve: $('curveMetric').value,
-      range: parseFloat($('curveRange').value) || 3
+      range: parseFloat($('curveRange').value) || 3,
+      year: presetYear()
     };
   }
   function earnFor(m, s) {
     if (s.mode === 'aw') return m.aw * s.mult;
     var eurYear = s.nominal * (s.period === 'month' ? 12 : 1);
     if (s.conv === 'fx') return eurYear * fxEUR(m);
-    var sk = E.COUNTRIES.SK;
+    var sk = E.COUNTRIES[codeFor('SK', m.year)] || E.COUNTRIES.SK;   // kúpna sila eura na Slovensku v tom istom roku
     return eurYear / pppFactor(sk) * pppFactor(m);
   }
   function disp(v, m, s) {
@@ -68,11 +79,15 @@
   function colorOf(code) { return 'var(--series-' + ((slotOf[code] || 0) + 1) + ')'; }
 
   // ---------- výber krajín ----------
+  // Mriežka krajina × rok: každý rok je samostatné zaškrtávacie políčko
   function buildCountryList() {
-    var html = ALL.map(function (c) {
-      var m = E.COUNTRIES[c];
-      return '<label><input type="checkbox" value="' + c + '"' + (selected.indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(m.name) + '</label>';
-    }).join('');
+    var html = CC.map(function (cc) {
+        return '<div class="cl-row"><span class="cl-name">' + esc(cname(cc)) + '</span>' + YEARS.map(function (y) {
+          var c = codeFor(cc, y);
+          if (!c) return '<span class="cl-na" title="Model pre tento rok nie je k dispozícii"></span>';
+          return '<label class="cl-y" title="' + esc(cname(cc) + ' ' + y) + '"><input type="checkbox" value="' + c + '"' + (selected.indexOf(c) >= 0 ? ' checked' : '') + ' aria-label="' + esc(cname(cc) + ' ' + y) + '">' + y + '</label>';
+        }).join('') + '</div>';
+      }).join('');
     $('countryList').innerHTML = html;
   }
   $('countryList').addEventListener('change', function (e) {
@@ -81,8 +96,18 @@
     else selected = selected.filter(function (x) { return x !== c; });
     render();
   });
+  function presetYear() { return parseInt($('yearSel').value, 10) || 2025; }
   document.querySelectorAll('[data-preset]').forEach(function (b) {
-    b.addEventListener('click', function () { selected = PRESETS[b.dataset.preset].slice(); buildCountryList(); render(); });
+    b.addEventListener('click', function () { selected = PRESETS[b.dataset.preset](presetYear()); buildCountryList(); render(); });
+  });
+  // Prepnutie roka: vybrané krajiny sa presunú na zvolený rok (ak pre ne model existuje)
+  $('yearSel').addEventListener('change', function () {
+    var y = presetYear(), out = [];
+    selected.forEach(function (c) {
+      var n = codeFor(E.COUNTRIES[c].country, y) || c;
+      if (out.indexOf(n) < 0) out.push(n);
+    });
+    selected = out; buildCountryList(); render();
   });
 
   // ---------- výpočet ----------
@@ -358,11 +383,12 @@
     try {
       var saved = JSON.parse(localStorage.getItem('mzdy-state'));
       if (!saved) return;
-      selected = (saved.sel || selected).filter(function (c) { return E.COUNTRIES[c]; });
+      selected = (saved.sel || selected).map(function (c) { return c === 'SK26' ? 'SK-2026' : c; }).filter(function (c) { return E.COUNTRIES[c]; });
       var s = saved.s;
       document.querySelector('input[name=mode][value=' + (s.mode === 'nominal' ? 'nominal' : 'aw') + ']').checked = true;
       $('awMult').value = s.mult; $('awSlider').value = s.mult; $('nominal').value = s.nominal;
       ['conv', 'period', 'display', 'sortBy'].forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
+      if (s.year) $('yearSel').value = String(s.year);
       if (s.curve) $('curveMetric').value = s.curve;
       if (s.range) $('curveRange').value = String(s.range);
     } catch (e) { /* ignorovať */ }

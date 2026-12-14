@@ -67,8 +67,12 @@ button {
   border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
 }
 button:hover { border-color: var(--accent); }
-.country-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 10px; }
-.country-list label { cursor: pointer; white-space: nowrap; }
+.country-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 18px; }
+.cl-row { display: grid; grid-template-columns: 1fr repeat(4, 54px); align-items: center; padding: 1px 0; border-bottom: 1px solid var(--grid); }
+.cl-row .cl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-y { cursor: pointer; display: flex; align-items: center; gap: 3px; padding: 2px 0; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.cl-y:has(input:checked) { color: var(--text-primary); font-weight: 600; }
+.countries .hint { margin: 2px 0 8px; }
 .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .inline { font-size: 13px; color: var(--text-secondary); display: flex; gap: 6px; align-items: center; }
 .table-wrap { overflow-x: auto; }
