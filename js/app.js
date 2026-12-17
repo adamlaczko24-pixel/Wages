@@ -41,7 +41,8 @@
       layout: $('layout').value,
       euAvg: $('euAvg').checked,
       curveEu: $('curveEu').checked,
-      scen: $('scenName').value.trim()
+      scen: $('scenName').value.trim(),
+      allRows: $('allRows').checked
     };
   }
   function earnFor(m, s) {
@@ -304,7 +305,7 @@
     var M = function (k) { return function (r) { return r[k]; }; };
     return [
       { g: 'Mzda (' + per + ')' },
-      { cls: 'key', label: 'Hrubá mzda', info: 'Mzda pred zdanením dohodnutá v zmluve (ročná suma OECD, pri mesačnom zobrazení vydelená 12).', t: 'money', f: M('gross') },
+      { cls: 'key', label: 'Hrubá mzda', core: true, info: 'Mzda pred zdanením dohodnutá v zmluve (ročná suma OECD, pri mesačnom zobrazení vydelená 12).', t: 'money', f: M('gross') },
       { cls: 'sub', label: 'násobok priemernej mzdy', t: 'aw', f: M('pctAW') },
       { cls: 'sub', label: 'priemerná mzda krajiny', t: 'money', f: M('aw') },
       { g: 'Zamestnanec' },
@@ -313,17 +314,17 @@
       { cls: 'sub', label: 'z toho štátna (vrátane kreditov)', t: 'money', f: M('cgTax') },
       { cls: 'sub', label: 'z toho miestna / regionálna', t: 'money', f: M('localTax') },
       { label: 'Dávky (cash transfers)', info: 'Peňažné dávky, ktoré štát vypláca zamestnancovi (napr. daňový bonus vyplatený ako dávka). Pri slobodnom bez detí sú zvyčajne nulové.', t: 'money', sign: '+', f: M('cash') },
-      { cls: 'key', label: 'Čistá mzda', info: 'Hrubá mzda mínus daň z príjmu a odvody zamestnanca, plus dávky. To, čo zamestnanec dostane na účet.', t: 'money', f: M('net'), sort: 'net' },
+      { cls: 'key', label: 'Čistá mzda', core: true, info: 'Hrubá mzda mínus daň z príjmu a odvody zamestnanca, plus dávky. To, čo zamestnanec dostane na účet.', t: 'money', f: M('net'), sort: 'net' },
       { g: 'Zamestnávateľ' },
       { label: 'Odvody zamestnávateľa a mzdové dane', info: 'Čo zamestnávateľ platí štátu navyše k hrubej mzde (sociálne a zdravotné poistenie, mzdové dane). Zamestnanec ich na výplatnej páske nevidí.', t: 'money', sign: '+', f: M('erSSC') },
-      { cls: 'key', label: 'Celková cena práce', info: 'OECD: „total labour costs“. Koľko zamestnanec naozaj stojí zamestnávateľa: hrubá mzda + odvody zamestnávateľa.', t: 'money', f: M('labourCost'), sort: 'labourCost' },
+      { cls: 'key', label: 'Celková cena práce', core: true, short: 'Cena práce', info: 'OECD: „total labour costs“. Koľko zamestnanec naozaj stojí zamestnávateľa: hrubá mzda + odvody zamestnávateľa.', t: 'money', f: M('labourCost'), sort: 'labourCost' },
       { cls: 'sub', label: 'čistá mzda / cena práce', t: 'pct', f: function (r) { return r.net / r.labourCost; } },
       { g: 'Sadzby' },
       { label: 'Priemerná sadzba dane z príjmu', t: 'pct', f: M('avgIncomeTax') },
       { label: 'Odvody zamestnanca / hrubá mzda', t: 'pct', f: M('avgEeSSC') },
-      { cls: 'rate', label: 'Efektívne zdanenie zamestnanca', info: 'OECD: „average personal tax rate“ (vrátane odvodov). Aká časť hrubej mzdy odíde na daň a odvody zamestnanca. Pohľad zamestnanca na výplatnú pásku.', t: 'pct', f: M('effectiveRate'), sort: 'effectiveRate' },
-      { cls: 'rate', label: 'Daňový klin', info: 'Aká časť celkovej ceny práce odíde štátu (dane a všetky odvody vrátane zamestnávateľa). OECD: „tax wedge“. Hlavný ukazovateľ OECD na porovnanie krajín. Napr. 42 % znamená, že zo 100 € nákladov zamestnávateľa dostane zamestnanec 58 €.', t: 'pct', f: M('taxWedge'), sort: 'taxWedge' },
-      { cls: 'rate', label: 'ERM – efektívna hraničná sadzba', info: 'OECD: „marginal tax wedge“. Koľko zo zvýšenia platu si zoberie štát. Napr. 47 % znamená, že keď zamestnávateľ dá na mzdu o 100 € viac, zamestnancovi pribudne 53 € v čistom. Môže byť vyššia ako daňový klin, lebo platí len pre ďalšie euro.', t: 'pct', f: M('marginalTaxWedge'), sort: 'marginalTaxWedge' },
+      { cls: 'rate', label: 'Efektívne zdanenie zamestnanca', core: true, short: 'Efektívne zdanenie', info: 'OECD: „average personal tax rate“ (vrátane odvodov). Aká časť hrubej mzdy odíde na daň a odvody zamestnanca. Pohľad zamestnanca na výplatnú pásku.', t: 'pct', f: M('effectiveRate'), sort: 'effectiveRate' },
+      { cls: 'rate', label: 'Daňový klin', core: true, info: 'Aká časť celkovej ceny práce odíde štátu (dane a všetky odvody vrátane zamestnávateľa). OECD: „tax wedge“. Hlavný ukazovateľ OECD na porovnanie krajín. Napr. 42 % znamená, že zo 100 € nákladov zamestnávateľa dostane zamestnanec 58 €.', t: 'pct', f: M('taxWedge'), sort: 'taxWedge' },
+      { cls: 'rate', label: 'ERM – efektívna hraničná sadzba', core: true, short: 'ERM (hraničný klin)', info: 'OECD: „marginal tax wedge“. Koľko zo zvýšenia platu si zoberie štát. Napr. 47 % znamená, že keď zamestnávateľ dá na mzdu o 100 € viac, zamestnancovi pribudne 53 € v čistom. Môže byť vyššia ako daňový klin, lebo platí len pre ďalšie euro.', t: 'pct', f: M('marginalTaxWedge'), sort: 'marginalTaxWedge' },
       { label: 'Hraničná sadzba zamestnanca', info: 'OECD: „net personal marginal tax rate“. To isté ako ERM, ale vo vzťahu k hrubej mzde: koľko zo zvýšenia hrubej mzdy o 100 € odíde na daň a odvody zamestnanca.', t: 'pct', f: M('marginalNetRate') }
     ];
   }
@@ -365,14 +366,18 @@
     if (s.euAvg) { cols.push(bench(rows[0].model.year, s).avg); refs.push(null); }
     var layout = s.layout === 'auto' ? (rows.length > 7 ? 'rows' : 'cols') : s.layout;
     $('compare').classList.toggle('by-rows', layout === 'rows');
+    $('compare').classList.toggle('all-rows', !!s.allRows);
     var skCls = function (r) { return r.eu ? 'eu' : r.model.country === 'SK' ? 'sk' : ''; };
     if (layout === 'rows') return renderRowsTable(cols, refs, s, skCls);
     var head = '<thead><tr><th></th>' + cols.map(function (r, i) {
       return '<th class="' + skCls(r) + '">' + headCell(r, i, s, refs) + '</th>';
     }).join('') + '</tr></thead>';
-    var body = '<tbody>' + tableSpec(s).map(function (row) {
+    var spec = tableSpec(s);
+    if (!s.allRows) spec = spec.filter(function (row) { return row.core; });
+    var body = '<tbody>' + spec.map(function (row) {
       if (row.g) return '<tr class="group"><td colspan="' + (cols.length + 1) + '">' + row.g + '</td></tr>';
-      var label = row.sort ? '<button type="button" class="sortlink' + (s.sortBy === row.sort ? ' on' : '') + '" data-sort="' + row.sort + '" title="Zoradiť krajiny podľa tohto riadku">' + row.label + '</button>' : row.label;
+      var txt = !s.allRows && row.short ? row.short : row.label;
+      var label = row.sort ? '<button type="button" class="sortlink' + (s.sortBy === row.sort ? ' on' : '') + '" data-sort="' + row.sort + '" title="Zoradiť krajiny podľa tohto riadku">' + txt + '</button>' : txt;
       if (row.info) label += infoBtn(row.label, row.info);
       return '<tr class="' + (row.cls || '') + '"><td>' + label + '</td>' + cols.map(function (r, i) {
         return '<td class="' + skCls(r) + '">' + cellText(row, r, s) + (r.eu ? '' : deltaHtml(row, r, refs[i], s)) + '</td>';
@@ -738,6 +743,51 @@
     }).join('');
   }
 
+  // ---------- súhrnné karty ----------
+  var kpiFocus = null;
+  function renderKpis(rows, s) {
+    var el = $('kpis');
+    if (!rows.length) { el.innerHTML = '<p class="kpi-empty">Vyberte vľavo aspoň jednu krajinu.</p>'; return; }
+    var r = rows.filter(function (x) { return x.code === kpiFocus; })[0] || rows.filter(function (x) { return x.code === selected[0]; })[0] || rows[0];
+    var b = bench(r.model.year, s).avg, rk = rankOf(r, s);
+    var dEu = r.taxWedge - b.taxWedge;
+    var keep = Math.round((1 - r.marginalTaxWedge) * 100);
+    el.innerHTML = '<div class="kpi-head">' + inputText(s) + ' · <select id="kpiFocus" aria-label="Krajina v súhrne">' + rows.map(function (x) {
+        return '<option value="' + x.code + '"' + (x === r ? ' selected' : '') + '>' + esc(x.model.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="kpi-row">' +
+      kpi('Daňový klin', pct(r.taxWedge), rk.pos + '. najvyšší z ' + rk.of + ' · ' + (Math.abs(dEu) < 0.0005 ? 'rovnako ako' : ppTxt(dEu) + ' oproti') + ' priemeru EÚ', 'main') +
+      kpi('ERM', pct(r.marginalTaxWedge), 'zo zvýšenia ceny práce o 100 € dostane zamestnanec ' + keep + ' €') +
+      kpi('Čistá mzda', money(r.net, r.model, s), nf0.format(r.net / r.labourCost * 100) + ' % z ceny práce ' + money(r.labourCost, r.model, s)) +
+      kpi('Efektívne zdanenie', pct(r.effectiveRate), 'z hrubej mzdy ' + money(r.gross, r.model, s)) +
+      '</div>';
+  }
+  function kpi(t, v, sub, cls) { return '<div class="kpi ' + (cls || '') + '"><div class="kpi-t">' + t + '</div><div class="kpi-v">' + v + '</div><div class="kpi-s">' + sub + '</div></div>'; }
+  $('kpis').addEventListener('change', function (e) { if (e.target.id === 'kpiFocus') { kpiFocus = e.target.value; renderKpis(lastRows, lastState); } });
+
+  // ---------- vybrané krajiny ako štítky ----------
+  function renderChips() {
+    $('selChips').innerHTML = selected.length ? selected.map(function (c) {
+      return '<span class="chip' + (E.COUNTRIES[c].country === 'SK' ? ' sk' : '') + '">' + esc(E.COUNTRIES[c].name) + '<button type="button" data-unsel="' + c + '" aria-label="Odobrať ' + esc(E.COUNTRIES[c].name) + '">×</button></span>';
+    }).join('') : '<span class="hint">Nie je vybraná žiadna krajina.</span>';
+  }
+  $('selChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-unsel]'); if (!b) return;
+    selected = selected.filter(function (c) { return c !== b.dataset.unsel; }); buildCountryList(); render();
+  });
+
+  // ---------- záložky ----------
+  var TABS = ['table', 'decomp', 'curve', 'stack', 'sim', 'detail', 'method'], curTab = 'table';
+  function showTab(t, noRender) {
+    if (TABS.indexOf(t) < 0) t = 'table';
+    curTab = t;
+    document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
+    TABS.forEach(function (x) { var p = $('tab-' + x); if (p) p.hidden = x !== t; });
+    if (!noRender) render();
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+  document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.goto); document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+  $('awQuick').addEventListener('click', function (e) { var b = e.target.closest('[data-aw]'); if (!b) return; $('awMult').value = b.dataset.aw; $('awSlider').value = b.dataset.aw; render(); });
+
   // ---------- hlavné vykreslenie ----------
   function render() {
     var s = state();
@@ -746,11 +796,14 @@
     var rows = results(s);
     renderTable(rows, s);
     $('sourceLine').textContent = sourceText(rows);
+    renderKpis(rows, s);
     renderDecomp(rows, s);
     renderSimImpact(s);
-    selSummary();
-    renderStack(rows, s);
-    renderCurve(s, s.mode === 'aw' ? s.mult : null);
+    selSummary(); renderChips();
+    $('simDot').hidden = !simOn();
+    document.querySelectorAll('#awQuick [data-aw]').forEach(function (b) { b.classList.toggle('on', s.mode === 'aw' && Math.abs(+b.dataset.aw - s.mult) < 1e-9); });
+    if (curTab === 'stack') renderStack(rows, s);
+    if (curTab === 'curve') renderCurve(s, s.mode === 'aw' ? s.mult : null);
     renderDetails(rows, s);
     try { localStorage.setItem('mzdy-state', JSON.stringify({ s: s, sel: selected, sim: { y: simBaseYear, p: simP } })); } catch (e) { /* bez úložiska */ }
     lastRows = rows; lastState = s;
@@ -783,7 +836,8 @@
     var s = state();
     var v = s.mode === 'aw' ? 'a' + Math.round(s.mult * 100) : 'n' + Math.round(s.nominal);
     var idx = SEL_FIELDS.map(function (id) { return Math.max(0, $(id).selectedIndex); }).join('');
-    var extra = ['F' + (s.euAvg ? 1 : 0) + (s.curveEu ? 1 : 0)];
+    var extra = ['F' + (s.euAvg ? 1 : 0) + (s.curveEu ? 1 : 0) + (s.allRows ? 1 : 0)];
+    if (curTab !== 'table') extra.push('T' + TABS.indexOf(curTab));
     if (s.scen) extra.push('S' + hexOf(s.scen));
     if (simOn()) extra.push(simEncode());
     return ['k1', v, idx].concat(selected.map(function (c) { return c === SIM_CODE ? 'SKSIM' : c.replace('-', ''); }), extra).join('-');
@@ -796,7 +850,8 @@
     if (mode === 'aw') { $('awMult').value = val / 100; $('awSlider').value = val / 100; } else $('nominal').value = val;
     SEL_FIELDS.forEach(function (id, i) { var n = parseInt(t[2].charAt(i), 10); if (!isNaN(n) && n < $(id).options.length) $(id).selectedIndex = n; });
     t.slice(3).forEach(function (c) {
-      if (/^F\d\d$/.test(c)) { $('euAvg').checked = c.charAt(1) === '1'; $('curveEu').checked = c.charAt(2) === '1'; }
+      if (/^F\d\d\d?$/.test(c)) { $('euAvg').checked = c.charAt(1) === '1'; $('curveEu').checked = c.charAt(2) === '1'; $('allRows').checked = c.charAt(3) === '1'; }
+      else if (/^T\d$/.test(c)) showTab(TABS[+c.charAt(1)], true);
       else if (/^S[0-9a-f]+$/.test(c)) $('scenName').value = unhex(c.slice(1));
       else if (/^X[\dx]+$/.test(c)) simDecode(c);
     });
@@ -974,7 +1029,7 @@
   document.querySelectorAll('[data-png]').forEach(function (b) {
     b.addEventListener('click', function () {
       var p = b.dataset.png.split(','), msg = $(p[2]);
-      var title = b.closest('section').querySelector('h2').textContent;
+      var title = b.closest('section').querySelector('h2').firstChild.textContent.trim();
       if (p[0] === 'curveChart') title += ' – ' + $('curveMetric').selectedOptions[0].textContent + ($('diffMode').value ? ' (rozdiel)' : '');
       else title += ' – ' + inputText(lastState);
       if (lastState.scen) title = lastState.scen + ': ' + title;
@@ -1005,13 +1060,14 @@
       if (s.euAvg != null) $('euAvg').checked = s.euAvg;
       if (s.curveEu != null) $('curveEu').checked = s.curveEu;
       if (s.scen) $('scenName').value = s.scen;
+      if (s.allRows != null) $('allRows').checked = s.allRows;
       if (saved.sim && saved.sim.p && SIM.params[saved.sim.y]) { simBaseYear = saved.sim.y; simP = saved.sim.p; buildSim(); }
     } catch (e) { /* ignorovať */ }
   }
 
   $('awSlider').addEventListener('input', function () { $('awMult').value = this.value; render(); });
   $('awMult').addEventListener('input', function () { $('awSlider').value = this.value; render(); });
-  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode', 'layout', 'euAvg', 'curveEu'].forEach(function (id) {
+  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode', 'layout', 'euAvg', 'curveEu', 'allRows'].forEach(function (id) {
     $(id).addEventListener(id === 'nominal' ? 'input' : 'change', render);
   });
   $('scenName').addEventListener('input', render);
@@ -1024,8 +1080,6 @@
   selected = selected.filter(function (c) { return E.COUNTRIES[c]; });
   renderSimForm();
   $('simOn').checked = simOn();
-  if (simOn()) $('simWrap').open = true;
-  $('clWrap').open = window.innerWidth > 700;
   buildCountryList();
   render();
 })();

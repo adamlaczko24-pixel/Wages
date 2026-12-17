@@ -272,74 +272,181 @@ details.countries[open] .cl-edit, details.countries[open] .sel-summary { display
   .decomp td:first-child, .decomp th:first-child { position: sticky; left: 0; background: var(--surface-1); white-space: normal; min-width: 7em; }
   .limits { font-size: 13px; }
 }
+
+/* =========== rozloženie: bočný panel + záložky =========== */
+.top { max-width: 1440px; padding: 18px 20px 4px; }
+.top h1 { font-size: 24px; }
+.sub { font-size: 14px; }
+details.limits { margin: 10px 0 0; padding: 7px 12px; font-size: 13px; border-radius: 8px; }
+details.limits > summary { cursor: pointer; list-style: none; color: var(--text-primary); }
+details.limits > summary::-webkit-details-marker { display: none; }
+details.limits .more { color: var(--accent); white-space: nowrap; }
+details.limits[open] .more { display: none; }
+details.limits ul { margin: 6px 0 2px; }
+.layout { max-width: 1440px; margin: 0 auto; padding: 10px 20px 40px; display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; align-items: start; }
+.side { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 4px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.card h2 { font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.num { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; align-items: center; justify-content: center; }
+.side .field { min-width: 0; margin-top: 10px; }
+.side select, .side input[type=number], .side input[type=text] { width: 100%; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg label { flex: 1; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; text-align: center; padding: 6px 4px; font-size: 13px; color: var(--text-secondary); }
+.seg input:checked + span { background: var(--accent); color: #fff; font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.num-slider { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; }
+.quick { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.quick button { padding: 2px 8px; font-size: 12px; }
+.quick button.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.more-set { margin-top: 12px; font-size: 13px; }
+.more-set > summary { cursor: pointer; color: var(--accent); }
+.side .countries-head { gap: 6px; }
+.side .countries-head button { padding: 2px 8px; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; padding: 2px 4px 2px 9px; border-radius: 12px; background: var(--grid); }
+.chip.sk { background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); }
+.chip button { border: 0; background: none; padding: 0 4px; font-size: 14px; line-height: 1; color: var(--text-secondary); }
+.chip button:hover { color: var(--neg); }
+.side details.countries > summary { padding: 2px 0; }
+.side .cl-edit { font-size: 13px; }
+.side .country-list { grid-template-columns: 1fr; }
+.side .cl-row { grid-template-columns: 1fr repeat(4, 46px); }
+.sim-link { margin-top: 10px; width: 100%; border-style: dashed; color: var(--accent); padding: 6px; }
+
+.results { min-width: 0; }
+.res-head { display: flex; flex-direction: column; gap: 10px; }
+.top-actions { margin: 0; justify-content: flex-end; }
+.kpis { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.kpi-head { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kpi-head select { font-weight: 600; color: var(--text-primary); padding: 2px 6px; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { padding: 4px 12px 4px 0; border-right: 1px solid var(--grid); }
+.kpi:last-child { border-right: 0; }
+.kpi-t { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+.kpi-v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; margin: 2px 0; }
+.kpi.main .kpi-v { color: var(--accent); }
+.kpi-s { font-size: 12.5px; color: var(--text-secondary); line-height: 1.35; }
+.kpi-empty { margin: 0; color: var(--text-secondary); }
+details.export { position: relative; }
+details.export > summary { list-style: none; cursor: pointer; font-size: 13px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); }
+details.export > summary::-webkit-details-marker { display: none; }
+details.export > summary::after { content: ' ▾'; color: var(--text-secondary); }
+.export-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 15; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); width: max-content; }
+.export-menu button { text-align: left; border: 0; padding: 6px 10px; }
+.export-menu button:hover { background: var(--grid); }
+
+.tabs { display: flex; gap: 2px; margin-top: 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 12px; font-size: 14px; color: var(--text-secondary); white-space: nowrap; }
+.tabs button:hover { color: var(--text-primary); }
+.tabs button[aria-selected=true] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.sim-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); vertical-align: 2px; margin-left: 3px; }
+.tabbody { background: var(--surface-1); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 10px 10px; padding: 14px 16px; }
+.tabpanel h2 { display: flex; align-items: center; }
+.tabpanel .section-head { margin-bottom: 6px; }
+.toolbar .inline { font-size: 13px; }
+.sim > details > summary { display: none; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; padding: 8px 10px 30px; }
+  .side { position: static; max-height: none; overflow: visible; }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(2) { border-right: 0; }
+  .top-actions { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .top { padding: 14px 12px 2px; }
+  .tabbody { padding: 10px; }
+  .kpi-v { font-size: 22px; }
+  .tabs button { padding: 8px 9px; font-size: 13.5px; }
+}
+.layout > main.results { max-width: none; margin: 0; padding: 0; }
+.sim-dot[hidden] { display: none; }
+.tabrow { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; border-bottom: 1px solid var(--border); }
+.tabrow .tabs { margin: 0; border-bottom: 0; flex: 1; min-width: 0; }
+.tabrow .top-actions { flex: none; padding-bottom: 5px; flex-wrap: nowrap; position: relative; }
+.tabrow .share-out { position: absolute; right: 0; top: calc(100% + 6px); width: 420px; z-index: 14; }
+.tabrow .msg { position: absolute; right: 0; top: calc(100% + 40px); background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; z-index: 14; white-space: nowrap; }
+.compare:not(.by-rows) thead th { min-width: 0; }
+.compare th, .compare td { padding: 5px 8px; }
+@media (max-width: 980px) { .tabrow { flex-direction: column-reverse; align-items: stretch; } .tabrow .top-actions { justify-content: flex-start; } .tabrow .share-out { position: static; width: 100%; } .tabrow .msg { position: static; white-space: normal; } }
+.compare:not(.by-rows) td:first-child { white-space: normal; min-width: 150px; max-width: 200px; }
+.compare thead th.eu { white-space: nowrap; }
+.compare:not(.by-rows) td:first-child { white-space: nowrap; max-width: none; min-width: 0; }
+.compare.all-rows:not(.by-rows) td:first-child { white-space: normal; min-width: 170px; max-width: 220px; }
+@media (max-width: 600px) { .compare:not(.by-rows) td:first-child { white-space: normal; min-width: 7.5em; max-width: 9.5em; } }
+.layout { grid-template-columns: 305px minmax(0, 1fr); }
+.compare th, .compare td { padding: 5px 7px; }
+.compare td.eu, .compare th.eu { padding-right: 2px; }
+@media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .compare .sortlink::after { content: none; } .compare:not(.by-rows) td:first-child { min-width: 6.5em; } }
 </style>
 </head>
 <body>
   <header class="top">
-    <h1>Mzdová kalkulačka</h1>
-    <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ, Nórsku a na Islande podľa OECD <em>Taxing Wages</em> za daňové roky 2014, 2024 a 2025 (slobodný zamestnanec bez detí). Slovensko navyše aj podľa legislatívy na rok 2026.</p>
-    <div class="intro">
-      <ol class="steps">
-        <li><b>Zadajte mzdu</b> ako násobok priemernej mzdy krajiny (porovnateľné medzi krajinami) alebo sumu v eurách.</li>
-        <li><b>Vyberte krajiny a roky</b>, prípadne si nasimulujte slovenskú reformu.</li>
-        <li><b>Porovnajte</b> v tabuľke, pozrite <a href="#decomp">prečo sa krajiny líšia</a> a výsledok exportujte s citáciou zdroja.</li>
-      </ol>
-      <div class="limits" role="note">
-        <strong>Čo kalkulačka nepokrýva</strong>
-        <ul>
-          <li>Len <b>slobodný zamestnanec bez detí</b> na plný úväzok, bez rodinných dávok a neštandardných odpočtov.</li>
-          <li>Rok 2026 je len pre <b>Slovensko</b> (podľa legislatívy, OECD ho zatiaľ nepublikovalo). Simulácia reformy je orientačná.</li>
-          <li>Sumy medzi rokmi <b>nie sú očistené o infláciu</b>, pri porovnaní v čase používajte sadzby a násobky priemernej mzdy.</li>
-          <li><b>Švédsko 2024:</b> OECD tabuľka pri 67 % priemernej mzdy uvádza ERM o 1,1 p. b. vyššiu, než vychádza z jej vlastných rovníc. Ostatné modely sedia s OECD do 0,1 p. b.</li>
-        </ul>
+    <div class="top-row">
+      <div>
+        <h1>Mzdová kalkulačka</h1>
+        <p class="sub">Zdanenie práce v 22 krajinách EÚ, Nórsku a na Islande podľa OECD <em>Taxing Wages</em> (2014, 2024, 2025, Slovensko aj 2026).</p>
       </div>
     </div>
+    <details class="limits">
+      <summary><b>Platí pre:</b> slobodného zamestnanca bez detí na plný úväzok · sumy nie sú očistené o infláciu · <span class="more">viac o obmedzeniach</span></summary>
+      <ul>
+        <li>Bez rodinných dávok, detí a neštandardných odpočtov.</li>
+        <li>Rok 2026 je len pre Slovensko (podľa legislatívy, OECD ho zatiaľ nepublikovalo). Simulácia reformy je orientačná.</li>
+        <li>Pri porovnaní v čase používajte sadzby a násobky priemernej mzdy, sumy medzi rokmi nie sú očistené o infláciu.</li>
+        <li>Švédsko 2024: OECD tabuľka pri 67 % priemernej mzdy uvádza ERM o 1,1 p. b. vyššiu, než vychádza z jej vlastných rovníc. Ostatné modely sedia s OECD do 0,1 p. b.</li>
+      </ul>
+    </details>
   </header>
 
-  <main class="viz-root">
-    <section class="panel controls" aria-label="Vstupy">
-      <div class="row">
-        <fieldset>
-          <legend>Zadanie mzdy</legend>
-          <label class="radio"><input type="radio" name="mode" value="aw" checked> Násobok priemernej mzdy krajiny</label>
-          <label class="radio"><input type="radio" name="mode" value="nominal"> Nominálna suma v EUR</label>
-        </fieldset>
+  <div class="layout viz-root">
+    <aside class="side" aria-label="Nastavenia">
+      <section class="card">
+        <h2><span class="num">1</span>Mzda</h2>
+        <div class="seg" role="radiogroup" aria-label="Zadanie mzdy">
+          <label><input type="radio" name="mode" value="aw" checked><span>% priemernej mzdy</span></label>
+          <label><input type="radio" name="mode" value="nominal"><span>Suma v €</span></label>
+        </div>
         <div class="field" id="awField">
-          <label for="awMult">Násobok priemernej mzdy (1 = 100 %)</label>
-          <input id="awMult" type="number" min="0" step="0.05" value="1">
-          <input id="awSlider" type="range" min="0.1" max="10" step="0.01" value="1" aria-label="Násobok priemernej mzdy">
+          <label for="awMult">Násobok priemernej mzdy krajiny <span class="opt">(1 = 100 %)</span></label>
+          <div class="num-slider"><input id="awMult" type="number" min="0" step="0.05" value="1"><input id="awSlider" type="range" min="0.1" max="10" step="0.01" value="1" aria-label="Násobok priemernej mzdy"></div>
+          <div class="quick" id="awQuick"><button type="button" data-aw="0.67">67 %</button><button type="button" data-aw="1">100 %</button><button type="button" data-aw="1.67">167 %</button><button type="button" data-aw="3">300 %</button></div>
         </div>
         <div class="field hidden" id="nomField">
-          <label for="nominal">Hrubá mzda v EUR</label>
+          <label for="nominal">Hrubá mzda v €</label>
           <input id="nominal" type="number" min="0" step="10" value="2000">
           <label for="conv">Prepočet do národnej meny</label>
           <select id="conv">
             <option value="fx">Výmenný kurz (rovnaká suma v €)</option>
-            <option value="ppp">Parita kúpnej sily (rovnaká kúpna sila ako na Slovensku)</option>
+            <option value="ppp">Parita kúpnej sily (ako na Slovensku)</option>
           </select>
         </div>
-        <div class="field">
-          <label for="period">Obdobie</label>
-          <select id="period">
-            <option value="month">Mesačne (ročná suma / 12)</option>
-            <option value="year">Ročne</option>
-          </select>
-          <label for="display">Zobraziť sumy v</label>
-          <select id="display">
-            <option value="eur">EUR (výmenný kurz)</option>
-            <option value="local">Národnej mene</option>
-            <option value="ppp">USD v parite kúpnej sily</option>
-          </select>
-        </div>
-      </div>
-      <div class="field scen">
-        <label for="scenName">Názov porovnania <span class="opt">(voliteľné, zobrazí sa v exportoch a v odkaze)</span></label>
-        <input id="scenName" type="text" maxlength="60" placeholder="napr. Klin SK vs. V4 pri priemernej mzde">
-      </div>
-      <details class="countries" id="clWrap">
-        <summary><span class="cl-sum-label">Krajiny a roky</span> <span id="selSummary" class="sel-summary"></span> <span class="cl-edit">upraviť výber</span></summary>
+        <details class="more-set">
+          <summary>Ďalšie nastavenia</summary>
+          <div class="field">
+            <label for="period">Obdobie</label>
+            <select id="period">
+              <option value="month">Mesačne (ročná suma / 12)</option>
+              <option value="year">Ročne</option>
+            </select>
+            <label for="display">Zobraziť sumy v</label>
+            <select id="display">
+              <option value="eur">EUR (výmenný kurz)</option>
+              <option value="local">Národnej mene</option>
+              <option value="ppp">USD v parite kúpnej sily</option>
+            </select>
+            <label for="scenName">Názov porovnania <span class="opt">(do exportov a odkazu)</span></label>
+            <input id="scenName" type="text" maxlength="60" placeholder="napr. Klin SK vs. V4">
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>Krajiny</h2>
         <div class="countries-head">
-          <span>Krajiny a roky</span>
           <label class="inline">Rok
             <select id="yearSel" aria-label="Rok pre vybrané krajiny a predvoľby">
               <option value="2025" selected>2025</option>
@@ -347,19 +454,138 @@ details.countries[open] .cl-edit, details.countries[open] .sel-summary { display
               <option value="2014">2014</option>
             </select>
           </label>
-          <button type="button" data-preset="v4">V4 + Rakúsko</button>
-          <button type="button" data-preset="nordic">Severské krajiny</button>
+          <button type="button" data-preset="v4">V4 + AT</button>
+          <button type="button" data-preset="nordic">Severské</button>
+          <button type="button" data-preset="sk">SK v čase</button>
           <button type="button" data-preset="all">Všetky</button>
-          <button type="button" data-preset="sk">Slovensko v čase</button>
           <button type="button" data-preset="none">Žiadna</button>
         </div>
-        <p class="hint">Zmena roka presunie vybrané krajiny na zvolený rok. Jednotlivé roky môžete kombinovať aj priamo v mriežke (napr. Slovensko 2014 vedľa Slovenska 2025). Lotyšsko a Litva v roku 2014 neboli členmi OECD.</p>
-        <div id="countryList" class="country-list"></div>
-      </details>
-    </section>
+        <div id="selChips" class="chips"></div>
+        <details class="countries" id="clWrap">
+          <summary><span class="cl-edit">Upraviť výber krajín a rokov</span><span id="selSummary" class="sel-summary" hidden></span></summary>
+          <p class="hint">Zmena roka hore presunie vybrané krajiny na daný rok. Roky môžete kombinovať aj v mriežke.</p>
+          <div id="countryList" class="country-list"></div>
+        </details>
+        <button type="button" class="sim-link" data-goto="sim">+ Simulovať reformu pre Slovensko</button>
+      </section>
+    </aside>
 
-    <section class="panel sim" aria-label="Simulácia reformy">
-      <details id="simWrap">
+    <main class="results">
+      <div class="res-head">
+        <div id="kpis" class="kpis" aria-live="polite"></div>
+      </div>
+
+      <div class="tabrow">
+        <nav class="tabs" role="tablist" aria-label="Pohľady">
+          <button type="button" role="tab" data-tab="table" aria-selected="true">Tabuľka</button>
+          <button type="button" role="tab" data-tab="decomp">Prečo sa líšia</button>
+          <button type="button" role="tab" data-tab="curve">Podľa výšky mzdy</button>
+          <button type="button" role="tab" data-tab="stack">Kam idú peniaze</button>
+          <button type="button" role="tab" data-tab="sim">Simulácia SK <span class="sim-dot" id="simDot" hidden></span></button>
+          <button type="button" role="tab" data-tab="detail">Rozpis výpočtu</button>
+          <button type="button" role="tab" data-tab="method">Metodika</button>
+        </nav>
+        <div class="actions top-actions">
+          <button type="button" id="shareBtn">Kopírovať odkaz</button>
+          <details class="export">
+            <summary>Export</summary>
+            <div class="export-menu">
+              <button type="button" id="copyTable">Kopírovať tabuľku pre Excel</button>
+              <button type="button" id="csvTable">Stiahnuť CSV (tabuľka)</button>
+              <button type="button" id="csvLong" title="Jeden riadok = krajina × ukazovateľ, vhodné pre R, Stata, Python">Stiahnuť dáta (dlhý formát)</button>
+            </div>
+          </details>
+          <input id="shareOut" class="share-out" readonly hidden aria-label="Odkaz na porovnanie">
+          <span id="shareMsg" class="msg" role="status" hidden></span>
+          <span id="exportMsg" class="msg" role="status" hidden></span>
+        </div>
+      </div>
+
+      <div class="tabbody">
+    <section class="tabpanel" id="tab-table" role="tabpanel" aria-label="Porovnanie">
+      <div class="section-head toolbar">
+        <h2>Porovnanie krajín</h2>
+        <label class="inline">Zoradiť podľa
+          <select id="sortBy">
+            <option value="">poradia výberu</option>
+            <option value="taxWedge">daňového klinu</option>
+            <option value="marginalTaxWedge">ERM</option>
+            <option value="effectiveRate">efektívneho zdanenia</option>
+            <option value="net">čistej mzdy</option>
+            <option value="labourCost">ceny práce</option>
+          </select>
+        </label>
+        <label class="inline">Rozloženie
+          <select id="layout">
+            <option value="auto">automaticky</option>
+            <option value="cols">krajiny v stĺpcoch</option>
+            <option value="rows">krajiny v riadkoch</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="euAvg" checked> Priemer EÚ</label>
+        <label class="inline"><input type="checkbox" id="allRows"> Všetky riadky</label>
+        <label class="inline">Rozdiel oproti
+          <select id="diffMode">
+            <option value="">nezobrazovať</option>
+            <option value="year">skoršiemu roku tej istej krajiny</option>
+            <option value="first">prvej vybranej krajine</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap"><table id="compare" class="compare"></table></div>
+      <p id="sourceLine" class="source"></p>
+    </section>
+    <section class="tabpanel" id="tab-decomp" role="tabpanel" aria-label="Prečo sa krajiny líšia" hidden>
+      <div class="section-head">
+        <h2 data-info-static="Rozdiel daňového klinu oproti zvolenej krajine rozložený na zložky, v percentuálnych bodoch z ceny práce. Kladné číslo znamená, že krajina berie viac ako referencia. Súčet zložiek sa rovná rozdielu klinu.">Prečo sa krajiny líšia</h2>
+        <label class="inline">Porovnať voči
+          <select id="decompRef"></select>
+        </label>
+      </div>
+      <p id="decompText" class="decomp-text"></p>
+      <div class="table-wrap"><table id="decompTable" class="decomp"></table></div>
+    </section>
+    <section class="tabpanel" id="tab-curve" role="tabpanel" aria-label="Priebeh podľa výšky mzdy" hidden>
+      <div class="section-head">
+        <h2 data-info-static="Vodorovne je mzda ako násobok priemernej mzdy danej krajiny, zvislo zvolený ukazovateľ. Stúpajúca čiara znamená progresívne zdanenie, skoky v ERM ukazujú hranice daňových pásiem alebo strop odvodov. Šedé zvislé čiary sú štandardné body OECD (67, 100 a 167 %), prerušovaná čiara je vaša zadaná mzda. Zobrazí sa prvých 8 krajín. Ak je pri tabuľke zapnutý rozdiel, graf ukazuje rozdiel v p. b.">Podľa výšky mzdy</h2>
+        <label class="inline">Ukazovateľ
+          <select id="curveMetric">
+            <option value="taxWedge">Daňový klin (priemerný)</option>
+            <option value="marginalTaxWedge">ERM – efektívna hraničná sadzba</option>
+            <option value="effectiveRate">Efektívne zdanenie zamestnanca</option>
+            <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="curveEu" checked> Priemer EÚ</label>
+        <label class="inline">Rozsah
+          <select id="curveRange">
+            <option value="3">do 3× priemernej mzdy</option>
+            <option value="5">do 5×</option>
+            <option value="10">do 10×</option>
+            <option value="20">do 20×</option>
+          </select>
+        </label>
+      </div>
+      <div id="legendCurve" class="legend"></div>
+      <div id="curveChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="curveChart,legendCurve,curveMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="curveChart,legendCurve,curveMsg">Stiahnuť PNG</button>
+        <span id="curveMsg" class="msg" role="status" hidden></span>
+      </div>
+    </section>
+    <section class="tabpanel" id="tab-stack" role="tabpanel" aria-label="Štruktúra ceny práce" hidden>
+      <h2 data-info-static="Každý pruh je celá cena práce (100 %), teda čo zamestnanec stojí zamestnávateľa. Modrá časť dostane zamestnanec na účet, ostatné farby idú štátu. Číslo vpravo je daňový klin.">Kam idú peniaze z ceny práce</h2>
+      <div id="legendStack" class="legend"></div>
+      <div id="stackChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="stackChart,legendStack,stackMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="stackChart,legendStack,stackMsg">Stiahnuť PNG</button>
+        <span id="stackMsg" class="msg" role="status" hidden></span>
+      </div>
+    </section>
+    <section class="tabpanel sim" id="tab-sim" role="tabpanel" aria-label="Simulácia reformy" hidden>
+      <details id="simWrap" open>
         <summary><h2>Simulácia reformy pre Slovensko</h2><span class="sim-state" id="simState">vypnutá</span></summary>
         <p class="hint">Upravte parametre dane z príjmu a odvodov a porovnajte „Slovensko – simulácia“ s platným stavom a s ostatnými krajinami. Výpočet používa ten istý model ako Slovensko, mení sa len hodnota parametrov. Výsledok je orientačný (bez zmien v správaní a bez vplyvu na priemernú mzdu).</p>
         <div class="sim-top">
@@ -397,111 +623,12 @@ details.countries[open] .cl-edit, details.countries[open] .sel-summary { display
         <div id="simImpact" class="sim-impact"></div>
       </details>
     </section>
-
-    <section class="panel" aria-label="Porovnanie">
-      <div class="section-head">
-        <h2>Porovnanie</h2>
-        <label class="inline">Zoradiť podľa
-          <select id="sortBy">
-            <option value="">poradia výberu</option>
-            <option value="taxWedge">daňového klinu</option>
-            <option value="marginalTaxWedge">ERM</option>
-            <option value="effectiveRate">efektívneho zdanenia</option>
-            <option value="net">čistej mzdy</option>
-            <option value="labourCost">ceny práce</option>
-          </select>
-        </label>
-        <label class="inline">Rozloženie
-          <select id="layout">
-            <option value="auto">automaticky</option>
-            <option value="cols">krajiny v stĺpcoch</option>
-            <option value="rows">krajiny v riadkoch</option>
-          </select>
-        </label>
-        <label class="inline"><input type="checkbox" id="euAvg" checked> Priemer EÚ</label>
-        <label class="inline">Rozdiel oproti
-          <select id="diffMode">
-            <option value="">nezobrazovať</option>
-            <option value="year">skoršiemu roku tej istej krajiny</option>
-            <option value="first">prvej vybranej krajine</option>
-          </select>
-        </label>
-      </div>
-      <div class="table-wrap"><table id="compare" class="compare"></table></div>
-      <p class="hint">Krajiny zoradíte kliknutím na ukazovateľ. Ikona <span class="info-demo">i</span> vysvetlí jeho význam. Poradie uvádza miesto krajiny medzi všetkými 24 krajinami toho istého roka (1. = najvyšší daňový klin).</p>
-      <p id="sourceLine" class="source"></p>
-      <div class="actions">
-        <button type="button" id="shareBtn">Kopírovať odkaz na toto porovnanie</button>
-        <button type="button" id="copyTable">Kopírovať tabuľku pre Excel</button>
-        <button type="button" id="csvTable">Stiahnuť CSV</button>
-        <button type="button" id="csvLong" title="Jeden riadok = krajina × ukazovateľ, vhodné pre R, Stata, Python alebo kontingenčnú tabuľku">Stiahnuť dáta (dlhý formát)</button>
-        <input id="shareOut" class="share-out" readonly hidden aria-label="Odkaz na porovnanie">
-        <span id="shareMsg" class="msg" role="status" hidden></span>
-        <span id="exportMsg" class="msg" role="status" hidden></span>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Prečo sa krajiny líšia" id="decomp">
-      <div class="section-head">
-        <h2>Prečo sa krajiny líšia</h2>
-        <label class="inline">Porovnať voči
-          <select id="decompRef"></select>
-        </label>
-      </div>
-      <p class="hint">Rozdiel daňového klinu oproti zvolenej krajine rozložený na zložky, v percentuálnych bodoch z ceny práce. Kladné číslo = krajina berie viac ako referencia. Súčet zložiek sa rovná rozdielu klinu.</p>
-      <p id="decompText" class="decomp-text"></p>
-      <div class="table-wrap"><table id="decompTable" class="decomp"></table></div>
-    </section>
-
-    <section class="panel" aria-label="Štruktúra ceny práce">
-      <h2>Kam idú peniaze z ceny práce</h2>
-      <p class="hint"><b>Ako čítať:</b> každý pruh je celá cena práce (100 %), teda čo zamestnanec stojí zamestnávateľa. Modrá časť dostane zamestnanec na účet, ostatné farby idú štátu. Číslo vpravo je daňový klin, čím je vyšší, tým väčší podiel si berie štát.</p>
-      <div id="legendStack" class="legend"></div>
-      <div id="stackChart" class="chart"></div>
-      <div class="actions">
-        <button type="button" data-png="stackChart,legendStack,stackMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
-        <button type="button" data-png="stackChart,legendStack,stackMsg">Stiahnuť PNG</button>
-        <span id="stackMsg" class="msg" role="status" hidden></span>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Priebeh podľa výšky mzdy">
-      <div class="section-head">
-        <h2>Ako sa mení zdanenie s výškou mzdy</h2>
-        <label class="inline">Ukazovateľ
-          <select id="curveMetric">
-            <option value="taxWedge">Daňový klin (priemerný)</option>
-            <option value="marginalTaxWedge">ERM – efektívna hraničná sadzba</option>
-            <option value="effectiveRate">Efektívne zdanenie zamestnanca</option>
-            <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
-          </select>
-        </label>
-        <label class="inline"><input type="checkbox" id="curveEu" checked> Priemer EÚ</label>
-        <label class="inline">Rozsah
-          <select id="curveRange">
-            <option value="3">do 3× priemernej mzdy</option>
-            <option value="5">do 5×</option>
-            <option value="10">do 10×</option>
-            <option value="20">do 20×</option>
-          </select>
-        </label>
-      </div>
-      <p class="hint"><b>Ako čítať:</b> vodorovne je mzda ako násobok priemernej mzdy danej krajiny, zvislo zvolený ukazovateľ. Stúpajúca čiara znamená progresívne zdanenie. Skoky v ERM ukazujú hranice daňových pásiem alebo strop odvodov. Šedé zvislé čiary sú štandardné body OECD (67, 100 a 167 % priemernej mzdy), prerušovaná čiara je vaša zadaná mzda. Zobrazí sa prvých 8 krajín. Ak je pri tabuľke zapnutý rozdiel, graf ukazuje rozdiel v p. b.</p>
-      <div id="legendCurve" class="legend"></div>
-      <div id="curveChart" class="chart"></div>
-      <div class="actions">
-        <button type="button" data-png="curveChart,legendCurve,curveMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
-        <button type="button" data-png="curveChart,legendCurve,curveMsg">Stiahnuť PNG</button>
-        <span id="curveMsg" class="msg" role="status" hidden></span>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Podrobný rozpis">
-      <h2>Podrobný rozpis podľa krajín</h2>
+    <section class="tabpanel" id="tab-detail" role="tabpanel" aria-label="Podrobný rozpis" hidden>
+      <h2>Rozpis výpočtu podľa krajín</h2>
+      <p class="hint">Kliknite na krajinu: výpočet krok za krokom, daňové pásma a stav overenia voči OECD.</p>
       <div id="details"></div>
     </section>
-
-    <section class="panel method" aria-label="Metodika">
+    <section class="tabpanel method" id="tab-method" role="tabpanel" aria-label="Metodika" hidden>
       <h2>Metodika a definície</h2>
       <ul>
         <li><strong>Zdroje:</strong> OECD <em>Taxing Wages 2026</em> (daňový rok 2025), <em>Taxing Wages 2025</em> (rok 2024) a <em>Taxing Wages 2015</em> (rok 2014), časť o krajinách – parametre a daňové rovnice. Každý model krajiny a roka je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>). Kde sa parametre v publikácii líšia od rovníc alebo výsledných tabuliek, model sleduje výsledné tabuľky a odchýlka je uvedená v kóde (napr. hranice pásiem na Islande 2024).</li>
@@ -518,7 +645,9 @@ details.countries[open] .cl-edit, details.countries[open] .sel-summary { display
         <li><strong>Nórsko a Island:</strong> nie sú v EÚ, ale sú doplnené pre úplnosť severských krajín. Nórske odvody zamestnávateľa sú priemerná sadzba podľa OECD (13 %), v skutočnosti závisia od regiónu.</li>
       </ul>
     </section>
-  </main>
+      </div>
+    </main>
+  </div>
 
   <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
 
@@ -2454,7 +2583,8 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
       layout: $('layout').value,
       euAvg: $('euAvg').checked,
       curveEu: $('curveEu').checked,
-      scen: $('scenName').value.trim()
+      scen: $('scenName').value.trim(),
+      allRows: $('allRows').checked
     };
   }
   function earnFor(m, s) {
@@ -2717,7 +2847,7 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     var M = function (k) { return function (r) { return r[k]; }; };
     return [
       { g: 'Mzda (' + per + ')' },
-      { cls: 'key', label: 'Hrubá mzda', info: 'Mzda pred zdanením dohodnutá v zmluve (ročná suma OECD, pri mesačnom zobrazení vydelená 12).', t: 'money', f: M('gross') },
+      { cls: 'key', label: 'Hrubá mzda', core: true, info: 'Mzda pred zdanením dohodnutá v zmluve (ročná suma OECD, pri mesačnom zobrazení vydelená 12).', t: 'money', f: M('gross') },
       { cls: 'sub', label: 'násobok priemernej mzdy', t: 'aw', f: M('pctAW') },
       { cls: 'sub', label: 'priemerná mzda krajiny', t: 'money', f: M('aw') },
       { g: 'Zamestnanec' },
@@ -2726,17 +2856,17 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
       { cls: 'sub', label: 'z toho štátna (vrátane kreditov)', t: 'money', f: M('cgTax') },
       { cls: 'sub', label: 'z toho miestna / regionálna', t: 'money', f: M('localTax') },
       { label: 'Dávky (cash transfers)', info: 'Peňažné dávky, ktoré štát vypláca zamestnancovi (napr. daňový bonus vyplatený ako dávka). Pri slobodnom bez detí sú zvyčajne nulové.', t: 'money', sign: '+', f: M('cash') },
-      { cls: 'key', label: 'Čistá mzda', info: 'Hrubá mzda mínus daň z príjmu a odvody zamestnanca, plus dávky. To, čo zamestnanec dostane na účet.', t: 'money', f: M('net'), sort: 'net' },
+      { cls: 'key', label: 'Čistá mzda', core: true, info: 'Hrubá mzda mínus daň z príjmu a odvody zamestnanca, plus dávky. To, čo zamestnanec dostane na účet.', t: 'money', f: M('net'), sort: 'net' },
       { g: 'Zamestnávateľ' },
       { label: 'Odvody zamestnávateľa a mzdové dane', info: 'Čo zamestnávateľ platí štátu navyše k hrubej mzde (sociálne a zdravotné poistenie, mzdové dane). Zamestnanec ich na výplatnej páske nevidí.', t: 'money', sign: '+', f: M('erSSC') },
-      { cls: 'key', label: 'Celková cena práce', info: 'OECD: „total labour costs“. Koľko zamestnanec naozaj stojí zamestnávateľa: hrubá mzda + odvody zamestnávateľa.', t: 'money', f: M('labourCost'), sort: 'labourCost' },
+      { cls: 'key', label: 'Celková cena práce', core: true, short: 'Cena práce', info: 'OECD: „total labour costs“. Koľko zamestnanec naozaj stojí zamestnávateľa: hrubá mzda + odvody zamestnávateľa.', t: 'money', f: M('labourCost'), sort: 'labourCost' },
       { cls: 'sub', label: 'čistá mzda / cena práce', t: 'pct', f: function (r) { return r.net / r.labourCost; } },
       { g: 'Sadzby' },
       { label: 'Priemerná sadzba dane z príjmu', t: 'pct', f: M('avgIncomeTax') },
       { label: 'Odvody zamestnanca / hrubá mzda', t: 'pct', f: M('avgEeSSC') },
-      { cls: 'rate', label: 'Efektívne zdanenie zamestnanca', info: 'OECD: „average personal tax rate“ (vrátane odvodov). Aká časť hrubej mzdy odíde na daň a odvody zamestnanca. Pohľad zamestnanca na výplatnú pásku.', t: 'pct', f: M('effectiveRate'), sort: 'effectiveRate' },
-      { cls: 'rate', label: 'Daňový klin', info: 'Aká časť celkovej ceny práce odíde štátu (dane a všetky odvody vrátane zamestnávateľa). OECD: „tax wedge“. Hlavný ukazovateľ OECD na porovnanie krajín. Napr. 42 % znamená, že zo 100 € nákladov zamestnávateľa dostane zamestnanec 58 €.', t: 'pct', f: M('taxWedge'), sort: 'taxWedge' },
-      { cls: 'rate', label: 'ERM – efektívna hraničná sadzba', info: 'OECD: „marginal tax wedge“. Koľko zo zvýšenia platu si zoberie štát. Napr. 47 % znamená, že keď zamestnávateľ dá na mzdu o 100 € viac, zamestnancovi pribudne 53 € v čistom. Môže byť vyššia ako daňový klin, lebo platí len pre ďalšie euro.', t: 'pct', f: M('marginalTaxWedge'), sort: 'marginalTaxWedge' },
+      { cls: 'rate', label: 'Efektívne zdanenie zamestnanca', core: true, short: 'Efektívne zdanenie', info: 'OECD: „average personal tax rate“ (vrátane odvodov). Aká časť hrubej mzdy odíde na daň a odvody zamestnanca. Pohľad zamestnanca na výplatnú pásku.', t: 'pct', f: M('effectiveRate'), sort: 'effectiveRate' },
+      { cls: 'rate', label: 'Daňový klin', core: true, info: 'Aká časť celkovej ceny práce odíde štátu (dane a všetky odvody vrátane zamestnávateľa). OECD: „tax wedge“. Hlavný ukazovateľ OECD na porovnanie krajín. Napr. 42 % znamená, že zo 100 € nákladov zamestnávateľa dostane zamestnanec 58 €.', t: 'pct', f: M('taxWedge'), sort: 'taxWedge' },
+      { cls: 'rate', label: 'ERM – efektívna hraničná sadzba', core: true, short: 'ERM (hraničný klin)', info: 'OECD: „marginal tax wedge“. Koľko zo zvýšenia platu si zoberie štát. Napr. 47 % znamená, že keď zamestnávateľ dá na mzdu o 100 € viac, zamestnancovi pribudne 53 € v čistom. Môže byť vyššia ako daňový klin, lebo platí len pre ďalšie euro.', t: 'pct', f: M('marginalTaxWedge'), sort: 'marginalTaxWedge' },
       { label: 'Hraničná sadzba zamestnanca', info: 'OECD: „net personal marginal tax rate“. To isté ako ERM, ale vo vzťahu k hrubej mzde: koľko zo zvýšenia hrubej mzdy o 100 € odíde na daň a odvody zamestnanca.', t: 'pct', f: M('marginalNetRate') }
     ];
   }
@@ -2778,14 +2908,18 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     if (s.euAvg) { cols.push(bench(rows[0].model.year, s).avg); refs.push(null); }
     var layout = s.layout === 'auto' ? (rows.length > 7 ? 'rows' : 'cols') : s.layout;
     $('compare').classList.toggle('by-rows', layout === 'rows');
+    $('compare').classList.toggle('all-rows', !!s.allRows);
     var skCls = function (r) { return r.eu ? 'eu' : r.model.country === 'SK' ? 'sk' : ''; };
     if (layout === 'rows') return renderRowsTable(cols, refs, s, skCls);
     var head = '<thead><tr><th></th>' + cols.map(function (r, i) {
       return '<th class="' + skCls(r) + '">' + headCell(r, i, s, refs) + '</th>';
     }).join('') + '</tr></thead>';
-    var body = '<tbody>' + tableSpec(s).map(function (row) {
+    var spec = tableSpec(s);
+    if (!s.allRows) spec = spec.filter(function (row) { return row.core; });
+    var body = '<tbody>' + spec.map(function (row) {
       if (row.g) return '<tr class="group"><td colspan="' + (cols.length + 1) + '">' + row.g + '</td></tr>';
-      var label = row.sort ? '<button type="button" class="sortlink' + (s.sortBy === row.sort ? ' on' : '') + '" data-sort="' + row.sort + '" title="Zoradiť krajiny podľa tohto riadku">' + row.label + '</button>' : row.label;
+      var txt = !s.allRows && row.short ? row.short : row.label;
+      var label = row.sort ? '<button type="button" class="sortlink' + (s.sortBy === row.sort ? ' on' : '') + '" data-sort="' + row.sort + '" title="Zoradiť krajiny podľa tohto riadku">' + txt + '</button>' : txt;
       if (row.info) label += infoBtn(row.label, row.info);
       return '<tr class="' + (row.cls || '') + '"><td>' + label + '</td>' + cols.map(function (r, i) {
         return '<td class="' + skCls(r) + '">' + cellText(row, r, s) + (r.eu ? '' : deltaHtml(row, r, refs[i], s)) + '</td>';
@@ -3151,6 +3285,51 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     }).join('');
   }
 
+  // ---------- súhrnné karty ----------
+  var kpiFocus = null;
+  function renderKpis(rows, s) {
+    var el = $('kpis');
+    if (!rows.length) { el.innerHTML = '<p class="kpi-empty">Vyberte vľavo aspoň jednu krajinu.</p>'; return; }
+    var r = rows.filter(function (x) { return x.code === kpiFocus; })[0] || rows.filter(function (x) { return x.code === selected[0]; })[0] || rows[0];
+    var b = bench(r.model.year, s).avg, rk = rankOf(r, s);
+    var dEu = r.taxWedge - b.taxWedge;
+    var keep = Math.round((1 - r.marginalTaxWedge) * 100);
+    el.innerHTML = '<div class="kpi-head">' + inputText(s) + ' · <select id="kpiFocus" aria-label="Krajina v súhrne">' + rows.map(function (x) {
+        return '<option value="' + x.code + '"' + (x === r ? ' selected' : '') + '>' + esc(x.model.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="kpi-row">' +
+      kpi('Daňový klin', pct(r.taxWedge), rk.pos + '. najvyšší z ' + rk.of + ' · ' + (Math.abs(dEu) < 0.0005 ? 'rovnako ako' : ppTxt(dEu) + ' oproti') + ' priemeru EÚ', 'main') +
+      kpi('ERM', pct(r.marginalTaxWedge), 'zo zvýšenia ceny práce o 100 € dostane zamestnanec ' + keep + ' €') +
+      kpi('Čistá mzda', money(r.net, r.model, s), nf0.format(r.net / r.labourCost * 100) + ' % z ceny práce ' + money(r.labourCost, r.model, s)) +
+      kpi('Efektívne zdanenie', pct(r.effectiveRate), 'z hrubej mzdy ' + money(r.gross, r.model, s)) +
+      '</div>';
+  }
+  function kpi(t, v, sub, cls) { return '<div class="kpi ' + (cls || '') + '"><div class="kpi-t">' + t + '</div><div class="kpi-v">' + v + '</div><div class="kpi-s">' + sub + '</div></div>'; }
+  $('kpis').addEventListener('change', function (e) { if (e.target.id === 'kpiFocus') { kpiFocus = e.target.value; renderKpis(lastRows, lastState); } });
+
+  // ---------- vybrané krajiny ako štítky ----------
+  function renderChips() {
+    $('selChips').innerHTML = selected.length ? selected.map(function (c) {
+      return '<span class="chip' + (E.COUNTRIES[c].country === 'SK' ? ' sk' : '') + '">' + esc(E.COUNTRIES[c].name) + '<button type="button" data-unsel="' + c + '" aria-label="Odobrať ' + esc(E.COUNTRIES[c].name) + '">×</button></span>';
+    }).join('') : '<span class="hint">Nie je vybraná žiadna krajina.</span>';
+  }
+  $('selChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-unsel]'); if (!b) return;
+    selected = selected.filter(function (c) { return c !== b.dataset.unsel; }); buildCountryList(); render();
+  });
+
+  // ---------- záložky ----------
+  var TABS = ['table', 'decomp', 'curve', 'stack', 'sim', 'detail', 'method'], curTab = 'table';
+  function showTab(t, noRender) {
+    if (TABS.indexOf(t) < 0) t = 'table';
+    curTab = t;
+    document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
+    TABS.forEach(function (x) { var p = $('tab-' + x); if (p) p.hidden = x !== t; });
+    if (!noRender) render();
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+  document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.goto); document.querySelector('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+  $('awQuick').addEventListener('click', function (e) { var b = e.target.closest('[data-aw]'); if (!b) return; $('awMult').value = b.dataset.aw; $('awSlider').value = b.dataset.aw; render(); });
+
   // ---------- hlavné vykreslenie ----------
   function render() {
     var s = state();
@@ -3159,11 +3338,14 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     var rows = results(s);
     renderTable(rows, s);
     $('sourceLine').textContent = sourceText(rows);
+    renderKpis(rows, s);
     renderDecomp(rows, s);
     renderSimImpact(s);
-    selSummary();
-    renderStack(rows, s);
-    renderCurve(s, s.mode === 'aw' ? s.mult : null);
+    selSummary(); renderChips();
+    $('simDot').hidden = !simOn();
+    document.querySelectorAll('#awQuick [data-aw]').forEach(function (b) { b.classList.toggle('on', s.mode === 'aw' && Math.abs(+b.dataset.aw - s.mult) < 1e-9); });
+    if (curTab === 'stack') renderStack(rows, s);
+    if (curTab === 'curve') renderCurve(s, s.mode === 'aw' ? s.mult : null);
     renderDetails(rows, s);
     try { localStorage.setItem('mzdy-state', JSON.stringify({ s: s, sel: selected, sim: { y: simBaseYear, p: simP } })); } catch (e) { /* bez úložiska */ }
     lastRows = rows; lastState = s;
@@ -3196,7 +3378,8 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     var s = state();
     var v = s.mode === 'aw' ? 'a' + Math.round(s.mult * 100) : 'n' + Math.round(s.nominal);
     var idx = SEL_FIELDS.map(function (id) { return Math.max(0, $(id).selectedIndex); }).join('');
-    var extra = ['F' + (s.euAvg ? 1 : 0) + (s.curveEu ? 1 : 0)];
+    var extra = ['F' + (s.euAvg ? 1 : 0) + (s.curveEu ? 1 : 0) + (s.allRows ? 1 : 0)];
+    if (curTab !== 'table') extra.push('T' + TABS.indexOf(curTab));
     if (s.scen) extra.push('S' + hexOf(s.scen));
     if (simOn()) extra.push(simEncode());
     return ['k1', v, idx].concat(selected.map(function (c) { return c === SIM_CODE ? 'SKSIM' : c.replace('-', ''); }), extra).join('-');
@@ -3209,7 +3392,8 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
     if (mode === 'aw') { $('awMult').value = val / 100; $('awSlider').value = val / 100; } else $('nominal').value = val;
     SEL_FIELDS.forEach(function (id, i) { var n = parseInt(t[2].charAt(i), 10); if (!isNaN(n) && n < $(id).options.length) $(id).selectedIndex = n; });
     t.slice(3).forEach(function (c) {
-      if (/^F\d\d$/.test(c)) { $('euAvg').checked = c.charAt(1) === '1'; $('curveEu').checked = c.charAt(2) === '1'; }
+      if (/^F\d\d\d?$/.test(c)) { $('euAvg').checked = c.charAt(1) === '1'; $('curveEu').checked = c.charAt(2) === '1'; $('allRows').checked = c.charAt(3) === '1'; }
+      else if (/^T\d$/.test(c)) showTab(TABS[+c.charAt(1)], true);
       else if (/^S[0-9a-f]+$/.test(c)) $('scenName').value = unhex(c.slice(1));
       else if (/^X[\dx]+$/.test(c)) simDecode(c);
     });
@@ -3387,7 +3571,7 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
   document.querySelectorAll('[data-png]').forEach(function (b) {
     b.addEventListener('click', function () {
       var p = b.dataset.png.split(','), msg = $(p[2]);
-      var title = b.closest('section').querySelector('h2').textContent;
+      var title = b.closest('section').querySelector('h2').firstChild.textContent.trim();
       if (p[0] === 'curveChart') title += ' – ' + $('curveMetric').selectedOptions[0].textContent + ($('diffMode').value ? ' (rozdiel)' : '');
       else title += ' – ' + inputText(lastState);
       if (lastState.scen) title = lastState.scen + ': ' + title;
@@ -3418,13 +3602,14 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
       if (s.euAvg != null) $('euAvg').checked = s.euAvg;
       if (s.curveEu != null) $('curveEu').checked = s.curveEu;
       if (s.scen) $('scenName').value = s.scen;
+      if (s.allRows != null) $('allRows').checked = s.allRows;
       if (saved.sim && saved.sim.p && SIM.params[saved.sim.y]) { simBaseYear = saved.sim.y; simP = saved.sim.p; buildSim(); }
     } catch (e) { /* ignorovať */ }
   }
 
   $('awSlider').addEventListener('input', function () { $('awMult').value = this.value; render(); });
   $('awMult').addEventListener('input', function () { $('awSlider').value = this.value; render(); });
-  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode', 'layout', 'euAvg', 'curveEu'].forEach(function (id) {
+  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode', 'layout', 'euAvg', 'curveEu', 'allRows'].forEach(function (id) {
     $(id).addEventListener(id === 'nominal' ? 'input' : 'change', render);
   });
   $('scenName').addEventListener('input', render);
@@ -3437,8 +3622,6 @@ window.WageValidation = {"AT":{"avg":0.03,"marg":0.05,"net":0},"AT-2014":{"avg":
   selected = selected.filter(function (c) { return E.COUNTRIES[c]; });
   renderSimForm();
   $('simOn').checked = simOn();
-  if (simOn()) $('simWrap').open = true;
-  $('clWrap').open = window.innerWidth > 700;
   buildCountryList();
   render();
 })();
