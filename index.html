@@ -11,6 +11,22 @@
   <header class="top">
     <h1>Mzdová kalkulačka</h1>
     <p class="sub">Porovnanie zdanenia práce v 22 krajinách EÚ, Nórsku a na Islande podľa OECD <em>Taxing Wages</em> za daňové roky 2014, 2024 a 2025 (slobodný zamestnanec bez detí). Slovensko navyše aj podľa legislatívy na rok 2026.</p>
+    <div class="intro">
+      <ol class="steps">
+        <li><b>Zadajte mzdu</b> ako násobok priemernej mzdy krajiny (porovnateľné medzi krajinami) alebo sumu v eurách.</li>
+        <li><b>Vyberte krajiny a roky</b>, prípadne si nasimulujte slovenskú reformu.</li>
+        <li><b>Porovnajte</b> v tabuľke, pozrite <a href="#decomp">prečo sa krajiny líšia</a> a výsledok exportujte s citáciou zdroja.</li>
+      </ol>
+      <div class="limits" role="note">
+        <strong>Čo kalkulačka nepokrýva</strong>
+        <ul>
+          <li>Len <b>slobodný zamestnanec bez detí</b> na plný úväzok, bez rodinných dávok a neštandardných odpočtov.</li>
+          <li>Rok 2026 je len pre <b>Slovensko</b> (podľa legislatívy, OECD ho zatiaľ nepublikovalo). Simulácia reformy je orientačná.</li>
+          <li>Sumy medzi rokmi <b>nie sú očistené o infláciu</b>, pri porovnaní v čase používajte sadzby a násobky priemernej mzdy.</li>
+          <li><b>Švédsko 2024:</b> OECD tabuľka pri 67 % priemernej mzdy uvádza ERM o 1,1 p. b. vyššiu, než vychádza z jej vlastných rovníc. Ostatné modely sedia s OECD do 0,1 p. b.</li>
+        </ul>
+      </div>
+    </div>
   </header>
 
   <main class="viz-root">
@@ -49,7 +65,12 @@
           </select>
         </div>
       </div>
-      <div class="countries">
+      <div class="field scen">
+        <label for="scenName">Názov porovnania <span class="opt">(voliteľné, zobrazí sa v exportoch a v odkaze)</span></label>
+        <input id="scenName" type="text" maxlength="60" placeholder="napr. Klin SK vs. V4 pri priemernej mzde">
+      </div>
+      <details class="countries" id="clWrap">
+        <summary><span class="cl-sum-label">Krajiny a roky</span> <span id="selSummary" class="sel-summary"></span> <span class="cl-edit">upraviť výber</span></summary>
         <div class="countries-head">
           <span>Krajiny a roky</span>
           <label class="inline">Rok
@@ -67,7 +88,47 @@
         </div>
         <p class="hint">Zmena roka presunie vybrané krajiny na zvolený rok. Jednotlivé roky môžete kombinovať aj priamo v mriežke (napr. Slovensko 2014 vedľa Slovenska 2025). Lotyšsko a Litva v roku 2014 neboli členmi OECD.</p>
         <div id="countryList" class="country-list"></div>
-      </div>
+      </details>
+    </section>
+
+    <section class="panel sim" aria-label="Simulácia reformy">
+      <details id="simWrap">
+        <summary><h2>Simulácia reformy pre Slovensko</h2><span class="sim-state" id="simState">vypnutá</span></summary>
+        <p class="hint">Upravte parametre dane z príjmu a odvodov a porovnajte „Slovensko – simulácia“ s platným stavom a s ostatnými krajinami. Výpočet používa ten istý model ako Slovensko, mení sa len hodnota parametrov. Výsledok je orientačný (bez zmien v správaní a bez vplyvu na priemernú mzdu).</p>
+        <div class="sim-top">
+          <label class="radio"><input type="checkbox" id="simOn"> Zahrnúť simuláciu do porovnania</label>
+          <label class="inline">Vychádzať z
+            <select id="simBase">
+              <option value="2026">legislatívy 2026</option>
+              <option value="2025">OECD 2025</option>
+              <option value="2024">OECD 2024</option>
+            </select>
+          </label>
+          <button type="button" id="simReset">Obnoviť pôvodné parametre</button>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-col">
+            <h3>Pásma dane z príjmu</h3>
+            <table class="sim-t" id="simBands"></table>
+            <button type="button" id="simAddBand">+ pridať pásmo</button>
+          </div>
+          <div class="sim-col">
+            <h3>Nezdaniteľná časť na daňovníka (NČZD)</h3>
+            <div class="sim-f"><label for="simAllowBase">Plná NČZD (× životné minimum)</label><input id="simAllowBase" type="number" step="0.1" min="0"><span class="sim-eur" data-eur="simAllowBase"></span></div>
+            <div class="sim-f"><label for="simAllowThr">Krátenie od základu (× ŽM)</label><input id="simAllowThr" type="number" step="0.1" min="0"><span class="sim-eur" data-eur="simAllowThr"></span></div>
+            <div class="sim-f"><label for="simAllowMax">Krátená NČZD = A × ŽM − B × základ; A =</label><input id="simAllowMax" type="number" step="0.1" min="0"><span class="sim-eur" data-eur="simAllowMax"></span></div>
+            <div class="sim-f"><label for="simAllowRed">B (podiel základu)</label><input id="simAllowRed" type="number" step="0.01" min="0" max="1"></div>
+          </div>
+          <div class="sim-col">
+            <h3>Odvody a ostatné</h3>
+            <div class="sim-f"><label for="simEeHealth">Zdravotné poistenie zamestnanca (%)</label><input id="simEeHealth" type="number" step="0.1" min="0"></div>
+            <div class="sim-f"><label for="simMssab">Max. vymeriavací základ SP (€ mesačne)</label><input id="simMssab" type="number" step="1" min="0"></div>
+            <div class="sim-f"><label for="simMls">Životné minimum (€ mesačne)</label><input id="simMls" type="number" step="0.01" min="0"></div>
+            <p class="hint">Sadzby sociálneho poistenia (zamestnanec 9,4 %, zamestnávateľ 20,4 % + 0,8 %) a zdravotného poistenia zamestnávateľa (11 %) sú v modeli pevné.</p>
+          </div>
+        </div>
+        <div id="simImpact" class="sim-impact"></div>
+      </details>
     </section>
 
     <section class="panel" aria-label="Porovnanie">
@@ -83,6 +144,14 @@
             <option value="labourCost">ceny práce</option>
           </select>
         </label>
+        <label class="inline">Rozloženie
+          <select id="layout">
+            <option value="auto">automaticky</option>
+            <option value="cols">krajiny v stĺpcoch</option>
+            <option value="rows">krajiny v riadkoch</option>
+          </select>
+        </label>
+        <label class="inline"><input type="checkbox" id="euAvg" checked> Priemer EÚ</label>
         <label class="inline">Rozdiel oproti
           <select id="diffMode">
             <option value="">nezobrazovať</option>
@@ -92,21 +161,34 @@
         </label>
       </div>
       <div class="table-wrap"><table id="compare" class="compare"></table></div>
-      <p class="hint">Kliknutím na názov riadku (napr. Daňový klin) krajiny zoradíte. Kliknutím na krajinu v hlavičke otvoríte jej podrobný rozpis nižšie.
-        Rozdiel medzi rokmi v sumách nie je očistený o infláciu, pri porovnaní rokov sú preto výpovednejšie sadzby a násobky priemernej mzdy.</p>
+      <p class="hint">Krajiny zoradíte kliknutím na ukazovateľ. Ikona <span class="info-demo">i</span> vysvetlí jeho význam. Poradie uvádza miesto krajiny medzi všetkými 24 krajinami toho istého roka (1. = najvyšší daňový klin).</p>
+      <p id="sourceLine" class="source"></p>
       <div class="actions">
         <button type="button" id="shareBtn">Kopírovať odkaz na toto porovnanie</button>
         <button type="button" id="copyTable">Kopírovať tabuľku pre Excel</button>
         <button type="button" id="csvTable">Stiahnuť CSV</button>
+        <button type="button" id="csvLong" title="Jeden riadok = krajina × ukazovateľ, vhodné pre R, Stata, Python alebo kontingenčnú tabuľku">Stiahnuť dáta (dlhý formát)</button>
         <input id="shareOut" class="share-out" readonly hidden aria-label="Odkaz na porovnanie">
         <span id="shareMsg" class="msg" role="status" hidden></span>
         <span id="exportMsg" class="msg" role="status" hidden></span>
       </div>
     </section>
 
+    <section class="panel" aria-label="Prečo sa krajiny líšia" id="decomp">
+      <div class="section-head">
+        <h2>Prečo sa krajiny líšia</h2>
+        <label class="inline">Porovnať voči
+          <select id="decompRef"></select>
+        </label>
+      </div>
+      <p class="hint">Rozdiel daňového klinu oproti zvolenej krajine rozložený na zložky, v percentuálnych bodoch z ceny práce. Kladné číslo = krajina berie viac ako referencia. Súčet zložiek sa rovná rozdielu klinu.</p>
+      <p id="decompText" class="decomp-text"></p>
+      <div class="table-wrap"><table id="decompTable" class="decomp"></table></div>
+    </section>
+
     <section class="panel" aria-label="Štruktúra ceny práce">
       <h2>Kam idú peniaze z ceny práce</h2>
-      <p class="hint">Podiel z celkovej ceny práce (hrubá mzda + odvody zamestnávateľa). Súčet daní a odvodov = daňový klin (číslo vpravo).</p>
+      <p class="hint"><b>Ako čítať:</b> každý pruh je celá cena práce (100 %), teda čo zamestnanec stojí zamestnávateľa. Modrá časť dostane zamestnanec na účet, ostatné farby idú štátu. Číslo vpravo je daňový klin, čím je vyšší, tým väčší podiel si berie štát.</p>
       <div id="legendStack" class="legend"></div>
       <div id="stackChart" class="chart"></div>
       <div class="actions">
@@ -127,6 +209,7 @@
             <option value="marginalNetRate">Hraničná sadzba zamestnanca</option>
           </select>
         </label>
+        <label class="inline"><input type="checkbox" id="curveEu" checked> Priemer EÚ</label>
         <label class="inline">Rozsah
           <select id="curveRange">
             <option value="3">do 3× priemernej mzdy</option>
@@ -136,7 +219,7 @@
           </select>
         </label>
       </div>
-      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín. Ak je zapnutý rozdiel (pri tabuľke), graf ukazuje rozdiel v percentuálnych bodoch.</p>
+      <p class="hint"><b>Ako čítať:</b> vodorovne je mzda ako násobok priemernej mzdy danej krajiny, zvislo zvolený ukazovateľ. Stúpajúca čiara znamená progresívne zdanenie. Skoky v ERM ukazujú hranice daňových pásiem alebo strop odvodov. Šedé zvislé čiary sú štandardné body OECD (67, 100 a 167 % priemernej mzdy), prerušovaná čiara je vaša zadaná mzda. Zobrazí sa prvých 8 krajín. Ak je pri tabuľke zapnutý rozdiel, graf ukazuje rozdiel v p. b.</p>
       <div id="legendCurve" class="legend"></div>
       <div id="curveChart" class="chart"></div>
       <div class="actions">
@@ -155,6 +238,9 @@
       <h2>Metodika a definície</h2>
       <ul>
         <li><strong>Zdroje:</strong> OECD <em>Taxing Wages 2026</em> (daňový rok 2025), <em>Taxing Wages 2025</em> (rok 2024) a <em>Taxing Wages 2015</em> (rok 2014), časť o krajinách – parametre a daňové rovnice. Každý model krajiny a roka je overený voči tabuľkám OECD pre 67 %, 100 % a 167 % priemernej mzdy (<code>node tests/validate.js</code>). Kde sa parametre v publikácii líšia od rovníc alebo výsledných tabuliek, model sleduje výsledné tabuľky a odchýlka je uvedená v kóde (napr. hranice pásiem na Islande 2024).</li>
+        <li><strong>Overenie:</strong> pri každej krajine v podrobnom rozpise je uvedená najväčšia odchýlka modelu od tabuliek OECD. Pri 69 zo 70 modelov je odchýlka daňového klinu aj ERM najviac 0,1 p. b. (zaokrúhľovanie), výnimkou je ERM Švédska 2024 pri 67 % priemernej mzdy.</li>
+        <li><strong>Priemer EÚ:</strong> nevážený priemer 22 členských krajín EÚ, ktoré sú v OECD (v roku 2014 bez Lotyšska a Litvy), pri rovnakom zadaní mzdy. Nórsko a Island sa do priemeru nepočítajú, do poradia áno. Pre rok 2026 sa porovnáva s rokom 2025.</li>
+        <li><strong>Simulácia reformy:</strong> používa model Slovenska so zmenenými parametrami. Priemerná mzda ostáva rovnaká ako v základnom roku a nezohľadňujú sa zmeny správania.</li>
         <li><strong>Domácnosť:</strong> slobodný zamestnanec bez detí, celý rok zamestnaný na plný úväzok, bez neštandardných odpočtov.</li>
         <li><strong>Efektívne zdanenie</strong> = (daň z príjmu + odvody zamestnanca − dávky) / hrubá mzda.</li>
         <li><strong>Daňový klin</strong> = (daň z príjmu + odvody zamestnanca + odvody zamestnávateľa a mzdové dane − dávky) / celková cena práce.</li>
@@ -194,6 +280,7 @@
   <script src="js/countries/SE.js"></script>
   <script src="js/countries/SI.js"></script>
   <script src="js/countries/SK.js"></script>
+  <script src="js/validation.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

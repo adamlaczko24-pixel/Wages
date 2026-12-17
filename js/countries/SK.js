@@ -16,7 +16,7 @@
         if (earn > 0 && eeHealth + erHealth < minHIC) eeHealth = minHIC - erHealth;
         var ssc = eeHealth + eeSoc;
         var zd = earn - ssc;
-        var basic = zd <= p.allowThr * MLS ? 21 * MLS : E.pos(p.allowMax * MLS - p.allowRed * zd);
+        var basic = zd <= p.allowThr * MLS ? (p.allowBase || 21) * MLS : E.pos(p.allowMax * MLS - p.allowRed * zd);
         var base = E.pos(zd - basic);
         var tax = E.tax(base, schedule);
         return {
@@ -34,8 +34,10 @@
       }
     };
   }
+  // Parametre sú sprístupnené aj pre simuláciu reformy v rozhraní (E.SK_SIM).
+  var P = {};
   // 2025: OECD Taxing Wages 2026
-  E.register(make({
+  E.register(make(P[2025] = {
     year: 2025, mls: 273.99, mssab: 188760, eeHealth: 0.04,
     allowThr: 92.8, allowMax: 44.2, allowRed: 0.25,
     brackets: [[0, 0.19], [176.8, 0.25]]
@@ -45,18 +47,19 @@
   //  - § 15: 19 % do 154,8 × ŽM, 25 % do 212,4 × ŽM, 30 % do 264 × ŽM, 35 % nad
   //  - zákon č. 580/2004 Z. z., § 38ezk: zdravotné poistenie 2026–2027 zamestnanec 5 %, zamestnávateľ 11 %
   //  - ŽM platné k 1. 1. 2026 = 284,13 €; max. vymeriavací základ SP = 11 × 1 524 € (priemerná mzda 2024) mesačne
-  E.register(make({
+  E.register(make(P[2026] = {
     year: 2026, mls: 284.13, mssab: 11 * 1524 * 12, eeHealth: 0.05,
     allowThr: 91.8, allowMax: 51.6, allowRed: 1 / 3,
     brackets: [[0, 0.19], [154.8, 0.25], [212.4, 0.30], [264, 0.35]],
     note: 'Legislatíva 2026 (zákon č. 261/2025 Z. z.), nie je súčasťou OECD Taxing Wages. Priemerná mzda je ponechaná na úrovni 2025 podľa OECD (19 590 €), aby bol násobok porovnateľný s ostatnými krajinami.'
   }));
   // 2024: OECD Taxing Wages 2025
-  E.register(make({
+  E.register(make(P[2024] = {
     year: 2024, aw: 18529, perUSD: 0.92, awPPP: 36026, mls: 268.88, mssab: 109536, eeHealth: 0.04,
     allowThr: 92.8, allowMax: 44.2, allowRed: 0.25,
     brackets: [[0, 0.19], [176.8, 0.25]]
   }));
+  E.SK_SIM = { make: make, params: P };
   // 2014: OECD Taxing Wages 2015 – bez odpočítateľnej položky na zdravotné poistenie, strop vymeriavacieho základu aj pre ZP
   (function () {
     var MLS = 198.09, MSSAB = 48300, sch = [[0, 0.19], [176.8 * MLS, 0.25]];

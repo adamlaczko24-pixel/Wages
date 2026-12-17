@@ -15,6 +15,9 @@
   --series-6: #008a17;
   --series-7: #6a4ce2;
   --series-8: #ec4647;
+  --heat: #f2a600;
+  --pos: #008a17;
+  --neg: #d03b3b;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -34,6 +37,9 @@
     --series-6: #0aac23;
     --series-7: #9887ef;
     --series-8: #eb6263;
+    --heat: #d28e05;
+    --pos: #2fbf4a;
+    --neg: #eb6263;
   }
 }
 * { box-sizing: border-box; }
@@ -133,6 +139,128 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
 .delta { display: block; font-size: 11.5px; color: var(--text-secondary); line-height: 1.2; }
 .compare th .vs { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
 .compare th .rank { color: var(--text-secondary); font-weight: 400; }
-.sortlink { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted var(--text-secondary); text-underline-offset: 3px; }
-.sortlink.on { text-decoration: underline solid var(--accent); }
+.sortlink { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sortlink:hover { color: var(--accent); }
+.sortlink::after { content: ' ⇅'; color: var(--text-secondary); font-size: .8em; opacity: .5; }
+.sortlink:hover::after { opacity: 1; }
+.sortlink.on { color: var(--accent); }
 .sortlink.on::after { content: ' ↓'; color: var(--accent); }
+
+/* ---------- úvod a obmedzenia ---------- */
+.intro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.steps { margin: 0; padding: 12px 14px 12px 32px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+.steps li { margin: 3px 0; }
+.limits { padding: 10px 14px; border-radius: 10px; font-size: 13.5px; border: 1px solid color-mix(in srgb, var(--series-4) 55%, var(--border)); background: color-mix(in srgb, var(--series-4) 9%, var(--surface-1)); }
+.limits ul { margin: 4px 0 0; padding-left: 18px; }
+.limits li { margin: 2px 0; }
+@media (max-width: 800px) { .intro { grid-template-columns: 1fr; } }
+
+/* ---------- vysvetlivky (i) ---------- */
+button.info, .info-demo {
+  display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; padding: 0; margin-left: 6px;
+  border-radius: 50%; border: 1px solid var(--text-secondary); background: transparent; color: var(--text-secondary);
+  font: italic 600 11px/1 Georgia, serif; vertical-align: 1px; cursor: pointer; flex: none;
+}
+button.info:hover, button.info[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+.info-demo { cursor: default; }
+.info-pop {
+  position: absolute; z-index: 20; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; box-shadow: 0 6px 20px rgba(0,0,0,.15);
+}
+.info-pop p { margin: 4px 0 0; }
+
+/* ---------- tabuľka: zdroj, overenie, SK, priemer EÚ ---------- */
+.source { font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 0; font-style: italic; }
+.vbadge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 9px; margin-top: 2px; white-space: nowrap; cursor: help; }
+.vbadge.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
+.vbadge.warn { color: #a86a00; background: color-mix(in srgb, var(--series-4) 20%, transparent); }
+.compare thead .vbadge { display: block; width: max-content; margin-left: auto; }
+.compare th.sk, .compare td.sk { background: color-mix(in srgb, var(--accent) 6%, var(--surface-1)); }
+.compare th.eu, .compare td.eu { color: var(--text-secondary); font-style: italic; }
+.compare .eu-h { font-weight: 600; }
+.compare thead th .info { font-style: italic; }
+.compare.by-rows th:first-child, .compare.by-rows td:first-child { text-align: left; }
+.compare.by-rows thead th { vertical-align: bottom; white-space: normal; }
+.compare.by-rows tr.sk td { background: color-mix(in srgb, var(--accent) 6%, var(--surface-1)); }
+.compare.by-rows tr.sk td:first-child a { font-weight: 700; }
+.compare.by-rows tr.eu td { font-style: italic; color: var(--text-secondary); border-top: 2px solid var(--border); }
+.compare.by-rows td a { color: var(--text-primary); text-decoration: none; border-bottom: 1px dotted var(--text-secondary); }
+.vnote { display: flex; gap: 8px; align-items: baseline; }
+.chart text.lbl.sk { font-weight: 700; }
+.chart .oecd { stroke: var(--grid); stroke-width: 2; }
+.chart text.oecdl { font-size: 10.5px; }
+.legend .sw-dash { background: repeating-linear-gradient(90deg, var(--text-secondary) 0 5px, transparent 5px 8px) !important; height: 3px !important; vertical-align: 3px !important; }
+
+/* ---------- rozklad rozdielu ---------- */
+.decomp-text { font-size: 14.5px; margin: 4px 0 10px; }
+table.decomp { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.decomp th, .decomp td { padding: 5px 8px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+.decomp th:first-child, .decomp td:first-child { text-align: left; }
+.decomp th { font-size: 12px; color: var(--text-secondary); font-weight: 600; white-space: normal; vertical-align: bottom; }
+.decomp th .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.decomp tr.ref td { font-weight: 600; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.decomp tr.ref .hint-cell { text-align: left; font-weight: 400; color: var(--text-secondary); font-size: 12.5px; white-space: normal; }
+.decomp tr.sk td:first-child { font-weight: 700; }
+.decomp tr.eu td { font-style: italic; color: var(--text-secondary); }
+.decomp tr.cur td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.decomp td.pos { color: var(--pos); } .decomp td.neg { color: var(--neg); }
+.decomp .vs { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
+.dbar { display: block; position: relative; height: 5px; margin-top: 3px; background: linear-gradient(90deg, transparent calc(50% - .5px), var(--border) calc(50% - .5px), var(--border) calc(50% + .5px), transparent calc(50% + .5px)); min-width: 70px; }
+.dbar > span { position: absolute; top: 0; height: 5px; border-radius: 2px; }
+
+/* ---------- simulácia ---------- */
+.sim > details > summary { cursor: pointer; display: flex; align-items: center; gap: 12px; list-style: none; }
+.sim > details > summary::-webkit-details-marker { display: none; }
+.sim > details > summary h2 { margin: 0; }
+.sim > details > summary::before { content: '▸'; color: var(--accent); }
+.sim > details[open] > summary::before { content: '▾'; }
+.sim-state { font-size: 12px; padding: 1px 8px; border-radius: 9px; background: var(--grid); color: var(--text-secondary); }
+.sim-state.on { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-weight: 600; }
+.sim-top { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 6px 0 10px; }
+.sim-top .radio { font-weight: 600; }
+.sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 24px; }
+.sim-col h3, .sim-impact h3 { font-size: 14px; margin: 4px 0 8px; }
+.sim-f { display: grid; grid-template-columns: 1fr 90px; gap: 2px 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.sim-f .sim-eur { grid-column: 1 / -1; }
+.sim-eur { font-size: 12px; color: var(--text-secondary); }
+.sim-t { border-collapse: collapse; font-size: 13px; margin-bottom: 6px; }
+.sim-t th { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; text-align: left; padding: 2px 4px; }
+.sim-t td { padding: 2px 4px; }
+.sim-t input, .sim-f input { width: 90px; }
+.sim-del { padding: 0 7px; }
+.sim-impact { margin-top: 12px; }
+
+/* ---------- výber krajín (zbaliteľný) ---------- */
+details.countries > summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 4px 0 8px; list-style: none; }
+details.countries > summary::-webkit-details-marker { display: none; }
+.cl-sum-label { font-weight: 600; font-size: 14px; }
+.cl-sum-label::before { content: '▸ '; color: var(--accent); }
+details.countries[open] .cl-sum-label::before { content: '▾ '; }
+.sel-summary { font-size: 13px; color: var(--text-secondary); }
+.cl-edit { font-size: 13px; color: var(--accent); }
+details.countries[open] .cl-edit, details.countries[open] .sel-summary { display: none; }
+.field.scen { margin-top: 14px; max-width: 560px; }
+.field.scen input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.opt { font-weight: 400; color: var(--text-secondary); }
+
+/* ---------- mobil ---------- */
+@media (max-width: 600px) {
+  .top { padding: 16px 12px 4px; }
+  main { padding: 4px 10px 30px; }
+  .panel { padding: 12px; }
+  .compare th, .compare td { padding: 5px 6px; font-size: 13px; }
+  .compare td:first-child, .compare th:first-child { white-space: normal; min-width: 7.5em; max-width: 9.5em; box-shadow: 2px 0 4px -2px rgba(0,0,0,.18); }
+  .compare tr.sub td:first-child { padding-left: 12px; }
+  .cl-row { grid-template-columns: 1fr repeat(4, 50px); }
+  .country-list { grid-template-columns: 1fr; }
+  .section-head { align-items: flex-start; }
+}
+.intro { align-items: start; }
+.countries-head > span:first-child { display: none; }
+.compare:not(.by-rows) thead th { white-space: normal; vertical-align: bottom; min-width: 92px; }
+.compare:not(.by-rows) thead th a { white-space: nowrap; }
+.dbar { min-width: 90px; }
+@media (max-width: 600px) {
+  .decomp td:first-child, .decomp th:first-child { position: sticky; left: 0; background: var(--surface-1); white-space: normal; min-width: 7em; }
+  .limits { font-size: 13px; }
+}
