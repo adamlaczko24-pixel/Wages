@@ -346,11 +346,15 @@
   function headCell(r, i, s, refs) {
     var rk = r.eu ? null : rankOf(r, s), vb = r.eu ? null : valBadge(r.code);
     return (s.sortBy ? '<span class="rank">' + (i + 1) + '.</span> ' : '') +
-      (r.eu ? '<span class="eu-h">' + esc(r.model.name) + '</span>' + infoBtn(r.model.name, 'Nevážený priemer ' + r.n + ' krajín EÚ v OECD pri rovnakom zadaní mzdy. Zobrazujú sa len sadzby, sumy v rôznych menách a cenových hladinách sa nepriemerujú.')
-        : '<a href="#det-' + r.code + '" data-open="' + r.code + '">' + esc(r.model.name) + '</a>') +
-      (rk ? '<span class="vs">klin: ' + rk.pos + '. z ' + rk.of + (rk.year !== r.model.year ? ' (v r. ' + rk.year + ')' : '') + '</span>' : '') +
-      (vb ? '<span class="vbadge ' + vb.cls + '" title="' + esc(vb.text) + '">' + (vb.cls === 'ok' ? '✓ ' : '⚠ ') + vb.short + '</span>' : '') +
+      (r.eu ? '<span class="eu-h">Priemer EÚ' + infoBtn(r.model.name, 'Nevážený priemer ' + r.n + ' krajín EÚ v OECD pri rovnakom zadaní mzdy. Zobrazujú sa len sadzby, sumy v rôznych menách a cenových hladinách sa nepriemerujú.') + '<span class="yr">' + r.model.year + '</span></span>'
+        : '<a href="#det-' + r.code + '" data-open="' + r.code + '">' + nameHtml(r.model) + '</a>') +
+      (vb && vb.cls !== 'ok' ? '<span class="vbadge ' + vb.cls + '" title="' + esc(vb.text) + '">⚠ ' + vb.short + '</span>' : '') +
       (refs && refs[i] ? '<span class="vs">rozdiel oproti ' + esc(refs[i].model.name) + '</span>' : '');
+  }
+  // Názov krajiny a rok pod sebou, aby sa zmestilo viac stĺpcov
+  function nameHtml(m) {
+    if (m.sim) return 'Slovensko<span class="yr">simulácia</span>';
+    return esc(m.cname) + '<span class="yr">' + m.year + '</span>';
   }
   function cellText(row, r, s) {
     var v = row.f(r);
@@ -382,8 +386,18 @@
       return '<tr class="' + (row.cls || '') + '"><td>' + label + '</td>' + cols.map(function (r, i) {
         return '<td class="' + skCls(r) + '">' + cellText(row, r, s) + (r.eu ? '' : deltaHtml(row, r, refs[i], s)) + '</td>';
       }).join('') + '</tr>';
-    }).join('') + '</tbody>';
+    }).join('') +
+      '<tr class="rankrow"><td>Poradie podľa klinu' + infoBtn('Poradie podľa klinu', 'Miesto krajiny medzi všetkými 24 krajinami toho istého roka pri rovnakom zadaní mzdy. 1. = najvyšší daňový klin. Simulácia a Slovensko 2026 sa porovnávajú s rokom 2025.') + '</td>' + cols.map(function (r) {
+        if (r.eu) return '<td class="eu"></td>';
+        var rk = rankOf(r, s); return '<td class="' + skCls(r) + '">' + rk.pos + '. <span class="of">z ' + rk.of + '</span></td>';
+      }).join('') + '</tr></tbody>';
     $('compare').innerHTML = head + body;
+  }
+  function renderValLine(rows) {
+    var warn = rows.map(function (r) { return { r: r, v: valBadge(r.code) }; }).filter(function (x) { return x.v.cls !== 'ok'; });
+    var ok = rows.length - warn.length;
+    $('valLine').innerHTML = (ok ? '<span class="vbadge ok">✓</span> ' + (warn.length ? ok + ' z ' + rows.length + ' modelov' : 'Všetky modely') + ' sú overené voči tabuľkám OECD (odchýlka do 0,1 p. b.).' : '') +
+      warn.map(function (x) { return ' <span class="vbadge warn">⚠</span> <b>' + esc(x.r.model.name) + ':</b> ' + esc(x.v.text); }).join('');
   }
   // Krajiny v riadkoch: kľúčové ukazovatele v stĺpcoch, sadzby farebne podľa výšky (heatmapa)
   function renderRowsTable(cols, refs, s, skCls) {
@@ -507,6 +521,7 @@
         var gw = j < visible.length - 1 ? Math.max(0, w - 2) : w;   // 2px medzera medzi segmentmi
         var rx = j === visible.length - 1 ? 4 : 0;
         svg += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + gw + '" height="' + rowH + '" fill="' + k.color + '"' + (rx ? ' rx="4"' : '') + '/>';
+        if (gw > 34) svg += '<text class="inbar' + (k.key === 'er' ? ' dark' : '') + '" x="' + (x + gw / 2) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="middle">' + Math.round(parts[k.key] * 100) + ' %</text>';
         if (rx && gw > 8) svg += '<rect data-i="' + i + '" x="' + x + '" y="' + y + '" width="' + Math.min(gw, 4) + '" height="' + rowH + '" fill="' + k.color + '"/>';
         x += w;
       });
@@ -565,7 +580,7 @@
     setRange(want);
     $('legendCurve').innerHTML = codes.map(function (c) { return '<span><span class="sw" style="background:' + colorOf(c) + '"></span>' + esc(E.COUNTRIES[c].name) + '</span>'; }).join('');
     if (!codes.length) { el.innerHTML = ''; return; }
-    var W = chartW(el), H = W < 500 ? 300 : 360, L = 48, R = 16, T = 18, B = 34;
+    var W = chartW(el), H = W < 500 ? 300 : 380, L = 48, R = W < 500 ? 16 : 130, T = 18, B = 34;
     var diff = s.diff && s.diff !== '';
     var refs = codes.map(function (c) { return refOf(c, s); });
     if (diff) L = 70;
@@ -617,8 +632,27 @@
     data.forEach(function (d, i) {
       var path = d.map(function (y, j) { return (j ? 'L' : 'M') + sx(XS[j]).toFixed(1) + ' ' + sy(y).toFixed(1); }).join('');
       var isEu = euData && d === euData;
-      svg += '<path d="' + path + '" fill="none" stroke="' + (isEu ? 'var(--text-secondary)' : colorOf(codes[i])) + '" stroke-width="' + (isEu ? 2 : 2) + '"' + (isEu ? ' stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round"/>';
+      svg += '<path d="' + path + '" fill="none" stroke="' + (isEu ? 'var(--text-secondary)' : colorOf(codes[i])) + '" stroke-width="' + (!isEu && E.COUNTRIES[codes[i]].country === 'SK' ? 3 : 2) + '"' + (isEu ? ' stroke-dasharray="6 4"' : '') + ' stroke-linejoin="round"/>';
     });
+    if (R > 60) {
+      var ends = data.map(function (d, i) { var isEu = euData && d === euData; return { y: sy(d[d.length - 1]), t: isEu ? 'Priemer EÚ' : E.COUNTRIES[codes[i]].name, c: isEu ? 'var(--text-secondary)' : colorOf(codes[i]) }; })
+        .sort(function (a, b) { return a.y - b.y; });
+      // Rozostupy popisov: zhluky blízkych popisov sa rozložia okolo ich stredu
+      ends.forEach(function (e) { e.y0 = e.y; });
+      for (var pass = 0; pass < 30; pass++) {
+        var moved = false;
+        for (var q = 1; q < ends.length; q++) {
+          var gap = ends[q].y - ends[q - 1].y;
+          if (gap < 14) { var d2 = (14 - gap) / 2; ends[q - 1].y -= d2; ends[q].y += d2; moved = true; }
+        }
+        if (!moved) break;
+      }
+      var over = ends.length ? ends[ends.length - 1].y - (H - B) : 0;
+      if (over > 0) ends.forEach(function (e) { e.y -= over; });
+      var under = ends.length ? T + 4 - ends[0].y : 0;
+      if (under > 0) ends.forEach(function (e) { e.y += under; });
+      ends.forEach(function (e) { svg += '<text class="endlbl" x="' + (W - R + 6) + '" y="' + (e.y + 4) + '" style="fill:' + e.c + '">' + esc(e.t) + '</text>'; });
+    }
     svg += '<g id="crossG"></g><rect id="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg>';
     el.innerHTML = svg;
     var svgEl = el.querySelector('svg');
@@ -664,16 +698,30 @@
       DPARTS.forEach(function (p) { d[p.k] = sh[p.k] - rs[p.k]; });
       return { r: r, d: d, tot: r.taxWedge - ref.taxWedge };
     });
-    var mx = Math.max(0.01, Math.max.apply(null, items.map(function (it) { return Math.max(Math.abs(it.tot), Math.abs(it.d.tax), Math.abs(it.d.ee), Math.abs(it.d.er)); })));
-    var bar = function (v, color) {
-      var w = Math.abs(v) / mx * 50;
-      return '<span class="dbar"><span style="' + (v >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%;background:' + color + '"></span></span>';
+    // Rozsah osi: najväčší súčet kladných alebo záporných zložiek
+    var mx = 0.01;
+    items.forEach(function (it) {
+      var p = 0, n = 0; DPARTS.forEach(function (q) { var v = it.d[q.k]; if (v > 0) p += v; else n -= v; });
+      mx = Math.max(mx, p, n);
+    });
+    var pctX = function (v) { return 50 + v / mx * 48; };
+    var barHtml = function (it) {
+      var pos = 0, neg = 0, segs = '';
+      DPARTS.forEach(function (q) {
+        var v = it.d[q.k]; if (Math.abs(v) < 0.00005) return;
+        var x0 = v > 0 ? pctX(pos) : pctX(-neg - Math.abs(v)), w = Math.abs(v) / mx * 48;
+        if (v > 0) pos += v; else neg += Math.abs(v);
+        segs += '<span class="seg-b" style="left:' + x0.toFixed(2) + '%;width:' + w.toFixed(2) + '%;background:' + q.color + '" title="' + esc(q.label) + ': ' + ppTxt(v) + '"></span>';
+      });
+      return '<div class="dchart">' + segs + '<span class="zero"></span><span class="net" style="left:' + pctX(it.tot).toFixed(2) + '%" title="Rozdiel klinu ' + ppTxt(it.tot) + '"></span></div>' +
+        '<div class="dnums">' + DPARTS.map(function (q) { return '<span><i style="background:' + q.color + '"></i>' + ppTxt(it.d[q.k]).replace(' p. b.', '') + '</span>'; }).join('') + '</div>';
     };
-    $('decompTable').innerHTML = '<thead><tr><th>Krajina</th><th>Daňový klin</th><th>Rozdiel klinu</th>' + DPARTS.map(function (p) { return '<th><span class="sw" style="background:' + p.color + '"></span>' + p.label + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      '<tr class="ref"><td>' + esc(ref.model.name) + ' <span class="vs">referencia</span></td><td>' + pct(ref.taxWedge) + '</td><td colspan="4" class="hint-cell">daň ' + pct(rs.tax) + ' · odvody zamestnanca ' + pct(rs.ee) + ' · odvody zamestnávateľa ' + pct(rs.er) + ' z ceny práce</td></tr>' +
+    var axis = '<div class="daxis"><span style="left:2%">−' + nf1.format(mx * 100) + '</span><span style="left:50%">0</span><span style="left:98%">+' + nf1.format(mx * 100) + ' p. b.</span></div>';
+    $('decompTable').innerHTML = '<thead><tr><th>Krajina</th><th>Daňový klin</th><th>Rozdiel</th><th class="dcol"><div class="dlegend">' +
+      DPARTS.map(function (q) { return '<span><i style="background:' + q.color + '"></i>' + q.label + '</span>'; }).join('') + '<span><i class="netl"></i>celkový rozdiel</span></div>' + axis + '</th></tr></thead><tbody>' +
+      '<tr class="ref"><td>' + esc(ref.model.name) + ' <span class="vs">(referencia)</span></td><td>' + pct(ref.taxWedge) + '</td><td>–</td><td class="hint-cell">z ceny práce: daň ' + pct(rs.tax) + ' · odvody zamestnanca ' + pct(rs.ee) + ' · odvody zamestnávateľa ' + pct(rs.er) + '</td></tr>' +
       items.map(function (it) {
-        return '<tr class="' + (it.r.eu ? 'eu' : it.r.model.country === 'SK' ? 'sk' : '') + '"><td>' + esc(it.r.model.name) + '</td><td>' + pct(it.r.taxWedge) + '</td><td class="tot">' + ppTxt(it.tot) + bar(it.tot, 'var(--text-secondary)') + '</td>' +
-          DPARTS.map(function (p) { return '<td>' + ppTxt(it.d[p.k]) + bar(it.d[p.k], p.color) + '</td>'; }).join('') + '</tr>';
+        return '<tr class="' + (it.r.eu ? 'eu' : it.r.model.country === 'SK' ? 'sk' : '') + '"><td>' + esc(it.r.model.name) + '</td><td>' + pct(it.r.taxWedge) + '</td><td class="tot ' + (it.tot > 0.0005 ? 'up' : it.tot < -0.0005 ? 'down' : '') + '">' + ppTxt(it.tot) + '</td><td class="dcol">' + barHtml(it) + '</td></tr>';
       }).join('') + '</tbody>';
     // Slovné zhrnutie pre prvú porovnávanú krajinu
     var it = items[0];
@@ -752,8 +800,8 @@
     var b = bench(r.model.year, s).avg, rk = rankOf(r, s);
     var dEu = r.taxWedge - b.taxWedge;
     var keep = Math.round((1 - r.marginalTaxWedge) * 100);
-    el.innerHTML = '<div class="kpi-head">' + inputText(s) + ' · <select id="kpiFocus" aria-label="Krajina v súhrne">' + rows.map(function (x) {
-        return '<option value="' + x.code + '"' + (x === r ? ' selected' : '') + '>' + esc(x.model.name) + '</option>'; }).join('') + '</select></div>' +
+    el.innerHTML = '<div class="kpi-head">Súhrn pre <select id="kpiFocus" aria-label="Krajina v súhrne">' + rows.map(function (x) {
+        return '<option value="' + x.code + '"' + (x === r ? ' selected' : '') + '>' + esc(x.model.name) + '</option>'; }).join('') + '</select> pri ' + inputText(s).replace(' krajiny', '') + '</div>' +
       '<div class="kpi-row">' +
       kpi('Daňový klin', pct(r.taxWedge), rk.pos + '. najvyšší z ' + rk.of + ' · ' + (Math.abs(dEu) < 0.0005 ? 'rovnako ako' : ppTxt(dEu) + ' oproti') + ' priemeru EÚ', 'main') +
       kpi('ERM', pct(r.marginalTaxWedge), 'zo zvýšenia ceny práce o 100 € dostane zamestnanec ' + keep + ' €') +
@@ -796,6 +844,7 @@
     var rows = results(s);
     renderTable(rows, s);
     $('sourceLine').textContent = sourceText(rows);
+    renderValLine(rows);
     renderKpis(rows, s);
     renderDecomp(rows, s);
     renderSimImpact(s);
@@ -1009,7 +1058,7 @@
     var head = 34, foot = 8 + srcLines.length * 16, TH = head + legH + H + foot;
     var txt = cs.getPropertyValue('--text-primary').trim(), sec = cs.getPropertyValue('--text-secondary').trim(), grid = cs.getPropertyValue('--grid').trim(), bg = cs.getPropertyValue('--surface-1').trim() || '#fff';
     var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + TH + '" viewBox="0 0 ' + W + ' ' + TH + '">' +
-      '<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12px;fill:' + sec + '}.lbl,.lg{fill:' + txt + ';font-size:13px}.t{font-size:17px;font-weight:600;fill:' + txt + '}.gridline{stroke:' + grid + '}.axis{stroke:' + sec + '}.now{stroke:' + sec + ';stroke-dasharray:4 4}.oecd{stroke:' + grid + ';stroke-width:2}.lbl.sk{font-weight:700}</style>' +
+      '<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12px;fill:' + sec + '}.lbl,.lg{fill:' + txt + ';font-size:13px}.t{font-size:17px;font-weight:600;fill:' + txt + '}.gridline{stroke:' + grid + '}.axis{stroke:' + sec + '}.now{stroke:' + sec + ';stroke-dasharray:4 4}.oecd{stroke:' + grid + ';stroke-width:2}.inbar{fill:#fff;font-size:11.5px;font-weight:600}.inbar.dark{fill:#3a2a00}.endlbl{font-weight:600}.lbl.sk{font-weight:700}</style>' +
       '<rect width="100%" height="100%" fill="' + bg + '"/>' +
       '<text class="t" x="0" y="20">' + esc(title) + '</text>' +
       '<g transform="translate(0,' + head + ')">' + legSvg + '</g>' +
