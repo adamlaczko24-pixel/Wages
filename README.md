@@ -32,6 +32,10 @@ Rok sa volí v prepínači, každú krajinu možno zaškrtnúť aj vo viacerých
 - Sadzby: priemerná daň, **efektívne zdanenie** zamestnanca, **daňový klin** a **ERM**
   (efektívna hraničná sadzba = hraničný daňový klin podľa OECD), plus hraničná sadzba zamestnanca.
 - Grafy: štruktúra ceny práce a priebeh klinu / ERM podľa výšky mzdy (až do 10 × priemernej mzdy).
+- Zoradenie krajín (kliknutím na riadok tabuľky), **rozdiel oproti skoršiemu roku** tej istej krajiny alebo
+  oproti prvej vybranej krajine (v tabuľke aj v grafe, v p. b.).
+- **Zdieľateľný odkaz**: nastavenie sa ukladá do adresy (`#k1-…`), tlačidlo „Kopírovať odkaz“.
+- **Export**: tabuľka do schránky pre Excel, CSV (oddeľovač `;`, desatinná čiarka), grafy ako PNG.
 
 ### Predpoklady
 Slobodný zamestnanec bez detí, plný úväzok celý rok, iba štandardné úľavy – rovnaká domácnosť

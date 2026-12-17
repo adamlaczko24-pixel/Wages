@@ -83,9 +83,25 @@
             <option value="labourCost">ceny práce</option>
           </select>
         </label>
+        <label class="inline">Rozdiel oproti
+          <select id="diffMode">
+            <option value="">nezobrazovať</option>
+            <option value="year">skoršiemu roku tej istej krajiny</option>
+            <option value="first">prvej vybranej krajine</option>
+          </select>
+        </label>
       </div>
       <div class="table-wrap"><table id="compare" class="compare"></table></div>
-      <p class="hint">Kliknite na názov krajiny v hlavičke tabuľky pre podrobný rozpis všetkých zložiek nižšie.</p>
+      <p class="hint">Kliknutím na názov riadku (napr. Daňový klin) krajiny zoradíte. Kliknutím na krajinu v hlavičke otvoríte jej podrobný rozpis nižšie.
+        Rozdiel medzi rokmi v sumách nie je očistený o infláciu, pri porovnaní rokov sú preto výpovednejšie sadzby a násobky priemernej mzdy.</p>
+      <div class="actions">
+        <button type="button" id="shareBtn">Kopírovať odkaz na toto porovnanie</button>
+        <button type="button" id="copyTable">Kopírovať tabuľku pre Excel</button>
+        <button type="button" id="csvTable">Stiahnuť CSV</button>
+        <input id="shareOut" class="share-out" readonly hidden aria-label="Odkaz na porovnanie">
+        <span id="shareMsg" class="msg" role="status" hidden></span>
+        <span id="exportMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Štruktúra ceny práce">
@@ -93,6 +109,11 @@
       <p class="hint">Podiel z celkovej ceny práce (hrubá mzda + odvody zamestnávateľa). Súčet daní a odvodov = daňový klin (číslo vpravo).</p>
       <div id="legendStack" class="legend"></div>
       <div id="stackChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="stackChart,legendStack,stackMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="stackChart,legendStack,stackMsg">Stiahnuť PNG</button>
+        <span id="stackMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Priebeh podľa výšky mzdy">
@@ -115,9 +136,14 @@
           </select>
         </label>
       </div>
-      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín.</p>
+      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín. Ak je zapnutý rozdiel (pri tabuľke), graf ukazuje rozdiel v percentuálnych bodoch.</p>
       <div id="legendCurve" class="legend"></div>
       <div id="curveChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="curveChart,legendCurve,curveMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="curveChart,legendCurve,curveMsg">Stiahnuť PNG</button>
+        <span id="curveMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Podrobný rozpis">

@@ -134,6 +134,16 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
 .bands-t tr.cur td { font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .bands-t tr.off td { color: var(--text-secondary); }
 .bands-t tr.t td { font-weight: 700; border-top: 1px solid var(--border); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.actions button { padding: 6px 12px; }
+.share-out { flex: 1 1 320px; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.msg { font-size: 13px; color: var(--text-secondary); }
+.delta { display: block; font-size: 11.5px; color: var(--text-secondary); line-height: 1.2; }
+.compare th .vs { display: block; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+.compare th .rank { color: var(--text-secondary); font-weight: 400; }
+.sortlink { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted var(--text-secondary); text-underline-offset: 3px; }
+.sortlink.on { text-decoration: underline solid var(--accent); }
+.sortlink.on::after { content: ' ↓'; color: var(--accent); }
 </style>
 </head>
 <body>
@@ -212,9 +222,25 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
             <option value="labourCost">ceny práce</option>
           </select>
         </label>
+        <label class="inline">Rozdiel oproti
+          <select id="diffMode">
+            <option value="">nezobrazovať</option>
+            <option value="year">skoršiemu roku tej istej krajiny</option>
+            <option value="first">prvej vybranej krajine</option>
+          </select>
+        </label>
       </div>
       <div class="table-wrap"><table id="compare" class="compare"></table></div>
-      <p class="hint">Kliknite na názov krajiny v hlavičke tabuľky pre podrobný rozpis všetkých zložiek nižšie.</p>
+      <p class="hint">Kliknutím na názov riadku (napr. Daňový klin) krajiny zoradíte. Kliknutím na krajinu v hlavičke otvoríte jej podrobný rozpis nižšie.
+        Rozdiel medzi rokmi v sumách nie je očistený o infláciu, pri porovnaní rokov sú preto výpovednejšie sadzby a násobky priemernej mzdy.</p>
+      <div class="actions">
+        <button type="button" id="shareBtn">Kopírovať odkaz na toto porovnanie</button>
+        <button type="button" id="copyTable">Kopírovať tabuľku pre Excel</button>
+        <button type="button" id="csvTable">Stiahnuť CSV</button>
+        <input id="shareOut" class="share-out" readonly hidden aria-label="Odkaz na porovnanie">
+        <span id="shareMsg" class="msg" role="status" hidden></span>
+        <span id="exportMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Štruktúra ceny práce">
@@ -222,6 +248,11 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
       <p class="hint">Podiel z celkovej ceny práce (hrubá mzda + odvody zamestnávateľa). Súčet daní a odvodov = daňový klin (číslo vpravo).</p>
       <div id="legendStack" class="legend"></div>
       <div id="stackChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="stackChart,legendStack,stackMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="stackChart,legendStack,stackMsg">Stiahnuť PNG</button>
+        <span id="stackMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Priebeh podľa výšky mzdy">
@@ -244,9 +275,14 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
           </select>
         </label>
       </div>
-      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín.</p>
+      <p class="hint">Os X: násobok priemernej mzdy danej krajiny. Ak zadáte vyšší násobok, než je zvolený rozsah, graf sa automaticky predĺži. Graf zobrazí prvých 8 vybraných krajín. Ak je zapnutý rozdiel (pri tabuľke), graf ukazuje rozdiel v percentuálnych bodoch.</p>
       <div id="legendCurve" class="legend"></div>
       <div id="curveChart" class="chart"></div>
+      <div class="actions">
+        <button type="button" data-png="curveChart,legendCurve,curveMsg" data-mode="copy">Kopírovať graf ako obrázok</button>
+        <button type="button" data-png="curveChart,legendCurve,curveMsg">Stiahnuť PNG</button>
+        <span id="curveMsg" class="msg" role="status" hidden></span>
+      </div>
     </section>
 
     <section class="panel" aria-label="Podrobný rozpis">
@@ -2191,6 +2227,7 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
       sortBy: $('sortBy').value,
       curve: $('curveMetric').value,
       range: parseFloat($('curveRange').value) || 3,
+      diff: $('diffMode').value,
       year: presetYear()
     };
   }
@@ -2277,42 +2314,86 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
     return rows;
   }
 
+  // ---------- rozdiel oproti referencii ----------
+  // 'year': rovnaká krajina, najbližší skorší vybraný rok; 'first': prvá vybraná krajina
+  function refOf(code, s) {
+    if (s.diff === 'first') return selected.length && selected[0] !== code ? selected[0] : null;
+    if (s.diff !== 'year') return null;
+    var m = E.COUNTRIES[code], best = null;
+    selected.forEach(function (c) {
+      var o = E.COUNTRIES[c];
+      if (o.country === m.country && o.year < m.year && (!best || o.year > E.COUNTRIES[best].year)) best = c;
+    });
+    return best;
+  }
+
+  // ---------- definícia riadkov tabuľky (tabuľka aj export) ----------
+  function tableSpec(s) {
+    var per = s.period === 'month' ? 'mesačne' : 'ročne';
+    var M = function (k) { return function (r) { return r[k]; }; };
+    return [
+      { g: 'Mzda (' + per + ')' },
+      { cls: 'key', label: 'Hrubá mzda', t: 'money', f: M('gross') },
+      { cls: 'sub', label: 'násobok priemernej mzdy', t: 'aw', f: M('pctAW') },
+      { cls: 'sub', label: 'priemerná mzda krajiny', t: 'money', f: M('aw') },
+      { g: 'Zamestnanec' },
+      { label: 'Odvody zamestnanca', t: 'money', sign: '−', f: M('eeSSC') },
+      { label: 'Daň z príjmu', t: 'money', sign: '−', f: M('incomeTax') },
+      { cls: 'sub', label: 'z toho štátna (vrátane kreditov)', t: 'money', f: M('cgTax') },
+      { cls: 'sub', label: 'z toho miestna / regionálna', t: 'money', f: M('localTax') },
+      { label: 'Dávky (cash transfers)', t: 'money', sign: '+', f: M('cash') },
+      { cls: 'key', label: 'Čistá mzda', t: 'money', f: M('net'), sort: 'net' },
+      { g: 'Zamestnávateľ' },
+      { label: 'Odvody zamestnávateľa a mzdové dane', t: 'money', sign: '+', f: M('erSSC') },
+      { cls: 'key', label: 'Celková cena práce', t: 'money', f: M('labourCost'), sort: 'labourCost' },
+      { cls: 'sub', label: 'čistá mzda / cena práce', t: 'pct', f: function (r) { return r.net / r.labourCost; } },
+      { g: 'Sadzby' },
+      { label: 'Priemerná sadzba dane z príjmu', t: 'pct', f: M('avgIncomeTax') },
+      { label: 'Odvody zamestnanca / hrubá mzda', t: 'pct', f: M('avgEeSSC') },
+      { cls: 'rate', label: 'Efektívne zdanenie zamestnanca', t: 'pct', f: M('effectiveRate'), sort: 'effectiveRate' },
+      { cls: 'rate', label: 'Daňový klin', t: 'pct', f: M('taxWedge'), sort: 'taxWedge' },
+      { cls: 'rate', label: 'ERM – efektívna hraničná sadzba', t: 'pct', f: M('marginalTaxWedge'), sort: 'marginalTaxWedge' },
+      { label: 'Hraničná sadzba zamestnanca', t: 'pct', f: M('marginalNetRate') }
+    ];
+  }
+  var nfd = new Intl.NumberFormat('sk-SK', { signDisplay: 'exceptZero', maximumFractionDigits: 0 });
+  var nfd1 = new Intl.NumberFormat('sk-SK', { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function deltaHtml(row, r, ref, s) {
+    if (!ref || row.t === 'aw') return '';
+    var a = row.f(r), b = row.f(ref), txt, d;
+    if (row.t === 'pct') { d = (a - b) * 100; if (Math.abs(d) < 0.05) d = 0; txt = nfd1.format(d) + ' p. b.'; }
+    else {
+      if (unit(r.model, s) !== unit(ref.model, s)) return '';
+      d = (disp(a, r.model, s) - disp(b, ref.model, s)) * (row.sign === '−' ? -1 : 1); if (Math.abs(d) < 0.5) d = 0;
+      txt = nfd.format(d) + ' ' + unit(r.model, s);
+    }
+    return '<span class="delta">' + (d === 0 ? '±0' : txt.replace('-', '−')) + '</span>';
+  }
+
   // ---------- tabuľka porovnania ----------
   function renderTable(rows, s) {
     if (!rows.length) { $('compare').innerHTML = '<tbody><tr><td>Vyberte aspoň jednu krajinu.</td></tr></tbody>'; return; }
-    var head = '<thead><tr><th></th>' + rows.map(function (r) {
-      return '<th><a href="#det-' + r.code + '" data-open="' + r.code + '">' + esc(r.model.name) + '</a></th>';
+    var byCode = {}; rows.forEach(function (r) { byCode[r.code] = r; });
+    var refs = rows.map(function (r) { var c = refOf(r.code, s); return c ? byCode[c] : null; });
+    var head = '<thead><tr><th></th>' + rows.map(function (r, i) {
+      return '<th>' + (s.sortBy ? '<span class="rank">' + (i + 1) + '.</span> ' : '') + '<a href="#det-' + r.code + '" data-open="' + r.code + '">' + esc(r.model.name) + '</a>' +
+        (refs[i] ? '<span class="vs">rozdiel oproti ' + esc(refs[i].model.name) + '</span>' : '') + '</th>';
     }).join('') + '</tr></thead>';
-    function line(cls, label, f) {
-      return '<tr class="' + cls + '"><td>' + label + '</td>' + rows.map(function (r) { return '<td>' + f(r) + '</td>'; }).join('') + '</tr>';
-    }
-    var per = s.period === 'month' ? 'mesačne' : 'ročne';
-    var body = '<tbody>' +
-      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Mzda (' + per + ')</td></tr>' +
-      line('key', 'Hrubá mzda', function (r) { return money(r.gross, r.model, s); }) +
-      line('sub', 'násobok priemernej mzdy', function (r) { return nf0.format(r.pctAW * 100) + ' %'; }) +
-      line('sub', 'priemerná mzda krajiny', function (r) { return money(r.aw, r.model, s); }) +
-      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Zamestnanec</td></tr>' +
-      line('', 'Odvody zamestnanca', function (r) { return signed(r.eeSSC, r.model, s, '−'); }) +
-      line('', 'Daň z príjmu', function (r) { return signed(r.incomeTax, r.model, s, '−'); }) +
-      line('sub', 'z toho štátna (vrátane kreditov)', function (r) { return money(r.cgTax, r.model, s); }) +
-      line('sub', 'z toho miestna / regionálna', function (r) { return money(r.localTax, r.model, s); }) +
-      line('', 'Dávky (cash transfers)', function (r) { return signed(r.cash, r.model, s, '+'); }) +
-      line('key', 'Čistá mzda', function (r) { return money(r.net, r.model, s); }) +
-      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Zamestnávateľ</td></tr>' +
-      line('', 'Odvody zamestnávateľa a mzdové dane', function (r) { return signed(r.erSSC, r.model, s, '+'); }) +
-      line('key', 'Celková cena práce', function (r) { return money(r.labourCost, r.model, s); }) +
-      line('sub', 'čistá mzda / cena práce', function (r) { return pct(r.net / r.labourCost); }) +
-      '<tr class="group"><td colspan="' + (rows.length + 1) + '">Sadzby</td></tr>' +
-      line('', 'Priemerná sadzba dane z príjmu', function (r) { return pct(r.avgIncomeTax); }) +
-      line('', 'Odvody zamestnanca / hrubá mzda', function (r) { return pct(r.avgEeSSC); }) +
-      line('rate', 'Efektívne zdanenie zamestnanca', function (r) { return pct(r.effectiveRate); }) +
-      line('rate', 'Daňový klin', function (r) { return pct(r.taxWedge); }) +
-      line('rate', 'ERM – efektívna hraničná sadzba', function (r) { return pct(r.marginalTaxWedge); }) +
-      line('', 'Hraničná sadzba zamestnanca', function (r) { return pct(r.marginalNetRate); }) +
-      '</tbody>';
+    var body = '<tbody>' + tableSpec(s).map(function (row) {
+      if (row.g) return '<tr class="group"><td colspan="' + (rows.length + 1) + '">' + row.g + '</td></tr>';
+      var label = row.sort ? '<button type="button" class="sortlink' + (s.sortBy === row.sort ? ' on' : '') + '" data-sort="' + row.sort + '" title="Zoradiť krajiny podľa tohto riadku">' + row.label + '</button>' : row.label;
+      return '<tr class="' + (row.cls || '') + '"><td>' + label + '</td>' + rows.map(function (r, i) {
+        var v = row.f(r);
+        var txt = row.t === 'pct' ? pct(v) : row.t === 'aw' ? nf0.format(v * 100) + ' %' : row.sign ? signed(v, r.model, s, row.sign) : money(v, r.model, s);
+        return '<td>' + txt + deltaHtml(row, r, refs[i], s) + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
     $('compare').innerHTML = head + body;
   }
+  $('compare').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sort]');
+    if (b) { $('sortBy').value = $('sortBy').value === b.dataset.sort ? '' : b.dataset.sort; render(); }
+  });
   $('compare').addEventListener('click', function (e) {
     var a = e.target.closest('[data-open]');
     if (!a) return;
@@ -2418,16 +2499,33 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
     $('legendCurve').innerHTML = codes.map(function (c) { return '<span><span class="sw" style="background:' + colorOf(c) + '"></span>' + esc(E.COUNTRIES[c].name) + '</span>'; }).join('');
     if (!codes.length) { el.innerHTML = ''; return; }
     var W = 900, H = 360, L = 48, R = 16, T = 10, B = 34;
-    var data = codes.map(function (c) { return curveData(c, s.curve); });
-    var lo = 0, hi = 0.6;
+    var diff = s.diff && s.diff !== '';
+    var refs = codes.map(function (c) { return refOf(c, s); });
+    if (diff) L = 70;
+    if (diff) {
+      codes = codes.filter(function (c, i) { return refs[i]; });
+      refs = refs.filter(Boolean);
+      $('legendCurve').innerHTML = codes.length ? codes.map(function (c, i) { return '<span><span class="sw" style="background:' + colorOf(c) + '"></span>' + esc(E.COUNTRIES[c].name) + ' − ' + esc(E.COUNTRIES[refs[i]].name) + '</span>'; }).join('') :
+        '<span>Na zobrazenie rozdielu vyberte tú istú krajinu vo viacerých rokoch' + (s.diff === 'first' ? ' alebo aspoň dve krajiny' : '') + '.</span>';
+      if (!codes.length) { el.innerHTML = ''; return; }
+    }
+    var data = codes.map(function (c, i) {
+      var d = curveData(c, s.curve);
+      if (!diff) return d;
+      var r = curveData(refs[i], s.curve);
+      return d.map(function (y, j) { return y - r[j]; });
+    });
+    var lo = diff ? 0 : 0, hi = diff ? 0 : 0.6;
     data.forEach(function (d) { d.forEach(function (y) { if (y > hi) hi = y; if (y < lo) lo = y; }); });
-    hi = Math.min(1, Math.ceil(hi * 10) / 10); lo = Math.max(-0.5, Math.floor(lo * 10) / 10);
+    var span = hi - lo, step = !diff || span > 0.4 ? 0.1 : span > 0.2 ? 0.05 : span > 0.08 ? 0.02 : 0.01;
+    if (diff && span < 0.02) { hi = Math.max(hi, 0.01); lo = Math.min(lo, -0.01); }
+    hi = Math.min(1, Math.ceil(hi / step - 1e-9) * step); lo = Math.max(-0.5, Math.floor(lo / step + 1e-9) * step);
     var sx = function (x) { return L + (x - XS[0]) / (XS[XS.length - 1] - XS[0]) * (W - L - R); };
     var sy = function (y) { return T + (hi - Math.max(lo, Math.min(hi, y))) / (hi - lo) * (H - T - B); };
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Priebeh ukazovateľa podľa násobku priemernej mzdy">';
-    for (var g = lo; g <= hi + 1e-9; g += 0.1) {
-      svg += '<line class="gridline" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(g) + '" y2="' + sy(g) + '"/>' +
-        '<text x="' + (L - 6) + '" y="' + (sy(g) + 4) + '" text-anchor="end">' + Math.round(g * 100) + ' %</text>';
+    for (var g = lo; g <= hi + 1e-9; g += step) {
+      svg += '<line class="' + (diff && Math.abs(g) < 1e-9 ? 'axis' : 'gridline') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(g) + '" y2="' + sy(g) + '"/>' +
+        '<text x="' + (L - 6) + '" y="' + (sy(g) + 4) + '" text-anchor="end">' + (diff ? nfd.format(Math.round(g * 100)).replace('-', '−') + ' p. b.' : Math.round(g * 100) + ' %') + '</text>';
     }
     var tickStep = xsMax <= 3 ? 0.5 : xsMax <= 5 ? 1 : xsMax <= 10 ? 1 : xsMax <= 20 ? 2 : 5;
     var ticks = []; for (var tx = tickStep; tx <= xsMax + 1e-9; tx += tickStep) ticks.push(+tx.toFixed(2));
@@ -2458,7 +2556,7 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
       });
       el.querySelector('#crossG').innerHTML = cg;
       showTip('<div class="tt-head">' + nf1.format(XS[j]) + '× priemernej mzdy</div>' + order.map(function (o) {
-        return '<div class="tt-row"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + colorOf(o.c) + '"></span>' + esc(E.COUNTRIES[o.c].name) + '</span><span>' + pct(o.y) + '</span></div>';
+        return '<div class="tt-row"><span><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + colorOf(o.c) + '"></span>' + esc(E.COUNTRIES[o.c].name) + '</span><span>' + (diff ? nfd1.format(o.y * 100) + ' p. b.' : pct(o.y)) + '</span></div>';
       }).join(''), ev);
     };
     el.onmouseleave = function () { hideTip(); var g2 = el.querySelector('#crossG'); if (g2) g2.innerHTML = ''; };
@@ -2532,7 +2630,154 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
     renderCurve(s, s.mode === 'aw' ? s.mult : null);
     renderDetails(rows, s);
     try { localStorage.setItem('mzdy-state', JSON.stringify({ s: s, sel: selected })); } catch (e) { /* bez úložiska */ }
+    lastRows = rows; lastState = s;
+    clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 400);
   }
+  var lastRows = [], lastState = null, hashTimer;
+
+  // ---------- zdieľateľný odkaz ----------
+  // Nastavenie sa ukladá do #mena v adrese (len písmená, číslice a pomlčky, aby ho prenieslo aj zdieľanie artefaktu):
+  // k1-<a150|n2000>-<indexy výberových polí>-<krajiny bez pomlčky, napr. SK2024>
+  var SEL_FIELDS = ['conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode', 'yearSel'];
+  var PUBLIC_URL = 'https://claude.ai/artifact/7nUu5sMHdLx2jLXw7W5qoB';
+  function encodeState() {
+    var s = state();
+    var v = s.mode === 'aw' ? 'a' + Math.round(s.mult * 100) : 'n' + Math.round(s.nominal);
+    var idx = SEL_FIELDS.map(function (id) { return Math.max(0, $(id).selectedIndex); }).join('');
+    return ['k1', v, idx].concat(selected.map(function (c) { return c.replace('-', ''); })).join('-');
+  }
+  function decodeState(h) {
+    var t = h.replace(/^#/, '').split('-');
+    if (t[0] !== 'k1' || t.length < 3) return false;
+    var mode = t[1].charAt(0) === 'n' ? 'nominal' : 'aw', val = parseFloat(t[1].slice(1)) || 0;
+    document.querySelector('input[name=mode][value=' + mode + ']').checked = true;
+    if (mode === 'aw') { $('awMult').value = val / 100; $('awSlider').value = val / 100; } else $('nominal').value = val;
+    SEL_FIELDS.forEach(function (id, i) { var n = parseInt(t[2].charAt(i), 10); if (!isNaN(n) && n < $(id).options.length) $(id).selectedIndex = n; });
+    selected = t.slice(3).map(function (c) { var m = /^([A-Z]{2})(\d{4})?$/.exec(c); return m ? m[1] + (m[2] ? '-' + m[2] : '') : null; })
+      .filter(function (c) { return c && E.COUNTRIES[c]; });
+    return true;
+  }
+  var lastHash = '';
+  function writeHash() {
+    var h = encodeState();
+    if (h === lastHash) return;
+    lastHash = h;
+    try { location.replace('#' + h); } catch (e) { /* ignorovať */ }
+  }
+  function shareUrl() {
+    var h = '#' + encodeState();
+    var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+    if (framed || !/^https?:/.test(location.protocol)) return PUBLIC_URL + h;
+    return location.href.split('#')[0] + h;
+  }
+  function flash(el, msg) { el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(function () { el.hidden = true; }, 4000); }
+  $('shareBtn').addEventListener('click', function () {
+    var url = shareUrl(), out = $('shareOut');
+    out.value = url; out.hidden = false; out.select();
+    var done = function () { flash($('shareMsg'), 'Odkaz je skopírovaný. Kolega po otvorení uvidí rovnaké krajiny, roky a mzdu.'); };
+    var fail = function () { flash($('shareMsg'), 'Skopírujte odkaz z poľa vedľa (Ctrl+C).'); };
+    try { navigator.clipboard.writeText(url).then(done, fail); } catch (e) { fail(); }
+  });
+
+  // ---------- export ----------
+  var nfx = new Intl.NumberFormat('sk-SK', { useGrouping: false, maximumFractionDigits: 2 });
+  function tableMatrix() {
+    var s = lastState, rows = lastRows;
+    var out = [['Ukazovateľ'].concat(rows.map(function (r) { return r.model.name; }))];
+    out.push(['Mena'].concat(rows.map(function (r) { return unit(r.model, s); })));
+    tableSpec(s).forEach(function (row) {
+      if (row.g) { out.push([row.g]); return; }
+      out.push([row.label].concat(rows.map(function (r) {
+        var v = row.f(r);
+        if (row.t === 'pct' || row.t === 'aw') return nfx.format(v * 100);
+        return nfx.format(Math.round(disp(v, r.model, s) * 100) / 100);
+      })));
+    });
+    out.push([]);
+    out.push(['Percentá sú v %, sumy ' + (s.period === 'month' ? 'mesačne' : 'ročne') + '. Zdroj: OECD Taxing Wages, mzdová kalkulačka.']);
+    out.push(['Odkaz na toto nastavenie', shareUrl()]);
+    return out;
+  }
+  function toDelimited(m, d) {
+    return m.map(function (r) { return r.map(function (c) { c = String(c == null ? '' : c); return /[";\t\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(d); }).join('\r\n');
+  }
+  function stamp() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function saveFile(name, data, msgEl) {
+    var api = window.claude && window.claude.use ? window.claude.use('downloads') : Promise.resolve(undefined);
+    return api.then(function (dl) {
+      if (dl) return dl.save({ filename: name, data: data }).then(function () { flash(msgEl, 'Uložené: ' + name); },
+        function (e) { flash(msgEl, e && e.code === 'declined' ? 'Sťahovanie zrušené.' : 'Súbor sa tu nedá uložiť. Použite tlačidlo Kopírovať.'); });
+      if (dl === null) { flash(msgEl, 'Súbor sa tu nedá uložiť. Použite tlačidlo Kopírovať.'); return; }
+      var url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'text/csv;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      flash(msgEl, 'Uložené: ' + name);
+    });
+  }
+  $('copyTable').addEventListener('click', function () {
+    var txt = toDelimited(tableMatrix(), '\t');
+    try { navigator.clipboard.writeText(txt).then(function () { flash($('exportMsg'), 'Tabuľka je skopírovaná, vložte ju do Excelu (Ctrl+V).'); }, function () { flash($('exportMsg'), 'Kopírovanie sa nepodarilo.'); }); }
+    catch (e) { flash($('exportMsg'), 'Kopírovanie sa nepodarilo.'); }
+  });
+  $('csvTable').addEventListener('click', function () {
+    saveFile('mzdy-porovnanie-' + stamp() + '.csv', '\ufeff' + toDelimited(tableMatrix(), ';'), $('exportMsg'));
+  });
+
+  // Graf ako PNG: SVG s dosadenými farbami a legendou sa vykreslí na plátno v dvojnásobnom rozlíšení
+  function chartPng(chartId, legendId, title) {
+    var svg = $(chartId).querySelector('svg');
+    if (!svg) return Promise.reject();
+    var cs = getComputedStyle(document.documentElement);
+    var col = function (str) { return str.replace(/var\((--[\w-]+)\)/g, function (m0, v) { return cs.getPropertyValue(v).trim() || '#888'; }); };
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+    var leg = Array.prototype.map.call($(legendId).querySelectorAll(':scope > span'), function (sp) {
+      var sw = sp.querySelector('.sw'); return { c: sw ? col(sw.style.background) : null, t: sp.textContent };
+    });
+    var clone = svg.cloneNode(true), xs = new XMLSerializer();
+    ['#crossG', '#hit'].forEach(function (q) { var n = clone.querySelector(q); if (n) n.remove(); });
+    var inner = Array.prototype.map.call(clone.childNodes, function (n) { return xs.serializeToString(n); }).join('');
+    var legH = 0, legSvg = '', x = 0, y = 0;
+    leg.forEach(function (l) {
+      var w = 22 + l.t.length * 7.2;
+      if (x + w > W) { x = 0; y += 22; }
+      legSvg += (l.c ? '<rect x="' + x + '" y="' + (y + 3) + '" width="12" height="12" rx="2" fill="' + l.c + '"/>' : '') + '<text class="lg" x="' + (x + (l.c ? 18 : 0)) + '" y="' + (y + 13) + '">' + esc(l.t) + '</text>';
+      x += w + 14;
+    });
+    if (leg.length) legH = y + 30;
+    var head = 34, foot = 22, TH = head + legH + H + foot;
+    var txt = cs.getPropertyValue('--text-primary').trim(), sec = cs.getPropertyValue('--text-secondary').trim(), grid = cs.getPropertyValue('--grid').trim(), bg = cs.getPropertyValue('--surface-1').trim() || '#fff';
+    var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + TH + '" viewBox="0 0 ' + W + ' ' + TH + '">' +
+      '<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:12px;fill:' + sec + '}.lbl,.lg{fill:' + txt + ';font-size:13px}.t{font-size:17px;font-weight:600;fill:' + txt + '}.gridline{stroke:' + grid + '}.axis{stroke:' + sec + '}.now{stroke:' + sec + ';stroke-dasharray:4 4}</style>' +
+      '<rect width="100%" height="100%" fill="' + bg + '"/>' +
+      '<text class="t" x="0" y="20">' + esc(title) + '</text>' +
+      '<g transform="translate(0,' + head + ')">' + legSvg + '</g>' +
+      '<g transform="translate(0,' + (head + legH) + ')">' + col(inner) + '</g>' +
+      '<text x="0" y="' + (TH - 4) + '">Zdroj: OECD Taxing Wages, výpočet mzdovej kalkulačky</text></svg>';
+    return new Promise(function (res, rej) {
+      var img = new Image(), pad = 16, k = 2;
+      img.onload = function () {
+        var c = document.createElement('canvas'); c.width = (W + 2 * pad) * k; c.height = (TH + 2 * pad) * k;
+        var g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.scale(k, k); g.drawImage(img, pad, pad, W, TH);
+        c.toBlob(function (b) { b ? res(b) : rej(); }, 'image/png');
+      };
+      img.onerror = rej;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out);
+    });
+  }
+  document.querySelectorAll('[data-png]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var p = b.dataset.png.split(','), msg = $(p[2]);
+      var title = b.closest('section').querySelector('h2').textContent;
+      if (p[0] === 'curveChart') title += ' – ' + $('curveMetric').selectedOptions[0].textContent + ($('diffMode').value ? ' (rozdiel)' : '');
+      chartPng(p[0], p[1], title).then(function (blob) {
+        if (b.dataset.mode === 'copy') {
+          try { return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () { flash(msg, 'Graf je skopírovaný ako obrázok, vložte ho do prezentácie.'); }, function () { flash(msg, 'Kopírovanie obrázka tu nie je povolené. Použite Stiahnuť PNG.'); }); }
+          catch (e) { flash(msg, 'Kopírovanie obrázka tu nie je povolené. Použite Stiahnuť PNG.'); return; }
+        }
+        return saveFile('graf-' + p[0].replace('Chart', '') + '-' + stamp() + '.png', blob, msg);
+      }, function () { flash(msg, 'Graf sa nepodarilo vytvoriť.'); });
+    });
+  });
 
   function restore() {
     try {
@@ -2543,6 +2788,7 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
       document.querySelector('input[name=mode][value=' + (s.mode === 'nominal' ? 'nominal' : 'aw') + ']').checked = true;
       $('awMult').value = s.mult; $('awSlider').value = s.mult; $('nominal').value = s.nominal;
       ['conv', 'period', 'display', 'sortBy'].forEach(function (k) { if (s[k] != null) $(k).value = s[k]; });
+      if (s.diff != null) $('diffMode').value = s.diff;
       if (s.year) $('yearSel').value = String(s.year);
       if (s.curve) $('curveMetric').value = s.curve;
       if (s.range) $('curveRange').value = String(s.range);
@@ -2551,12 +2797,12 @@ details.bands > summary { cursor: pointer; padding: 8px 0; font-weight: 600; col
 
   $('awSlider').addEventListener('input', function () { $('awMult').value = this.value; render(); });
   $('awMult').addEventListener('input', function () { $('awSlider').value = this.value; render(); });
-  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange'].forEach(function (id) {
+  ['nominal', 'conv', 'period', 'display', 'sortBy', 'curveMetric', 'curveRange', 'diffMode'].forEach(function (id) {
     $(id).addEventListener(id === 'nominal' ? 'input' : 'change', render);
   });
   document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', render); });
 
-  restore();
+  if (!decodeState(location.hash)) restore(); else lastHash = location.hash.slice(1);
   buildCountryList();
   render();
 })();
